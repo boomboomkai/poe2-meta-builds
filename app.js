@@ -8,7 +8,8 @@ import {
   SPIRIT_STATS,
   POPULAR_UNIQUES,
   POPULAR_KEYSTONES,
-  BUILDS_DATA
+  BUILDS_DATA,
+  BUILD_VIDEOS
 } from "./data.js";
 import { mountPassiveTreeViewer } from "./tree-viewer.js";
 import {
@@ -580,6 +581,17 @@ function renderBuilds() {
 
                 <td class="col-actions" data-label="操作">
                   <div class="row-actions">
+                    ${
+                      BUILD_VIDEOS[b.id]
+                        ? `<a
+                            href="${BUILD_VIDEOS[b.id].url}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="yt-row-btn"
+                            title="觀看 YouTube 實戰展示：${BUILD_VIDEOS[b.id].title}"
+                          >▶ 影片</a>`
+                        : ""
+                    }
                     <button
                       type="button"
                       class="compare-checkbox-btn ${isSelected ? "active" : ""}"
@@ -607,9 +619,13 @@ function renderBuilds() {
     });
   });
 
-  // 每一列點擊開啟詳情，或點擊比較按鈕
+  // 每一列點擊開啟詳情，或點擊比較/影片按鈕
   buildsListContainer.querySelectorAll("tbody tr").forEach((tr) => {
     tr.addEventListener("click", (e) => {
+      if (e.target.closest(".yt-row-btn")) {
+        e.stopPropagation();
+        return;
+      }
       const compareBtn = e.target.closest(".compare-checkbox-btn");
       if (compareBtn) {
         e.stopPropagation();
@@ -625,6 +641,7 @@ function renderBuilds() {
 function openBuildModal(buildId) {
   const b = BUILDS_DATA.find((item) => item.id === buildId);
   if (!b) return;
+  const video = BUILD_VIDEOS[b.id];
 
   modalContent.innerHTML = `
     <div class="modal-hero">
@@ -636,6 +653,23 @@ function openBuildModal(buildId) {
       </div>
       <h2 id="modalBuildTitle">${b.name}</h2>
       <p>${b.summary}</p>
+      ${
+        video
+          ? `
+          <a href="${video.url}" target="_blank" rel="noopener noreferrer" class="yt-showcase-banner">
+            <div class="yt-thumb-wrap">
+              <img src="https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" alt="${video.title}" loading="lazy" />
+              <span class="yt-play-badge">▶</span>
+            </div>
+            <div class="yt-banner-info">
+              <span class="yt-banner-tag">YOUTUBE 實戰展示影片</span>
+              <strong class="yt-banner-title">${video.title}</strong>
+              <span class="yt-banner-channel">頻道：${video.channel} • 點擊前往 YouTube 觀看 ↗</span>
+            </div>
+          </a>
+        `
+          : ""
+      }
     </div>
 
     <div class="modal-tabs" role="tablist">

@@ -1043,3 +1043,94 @@ export const BUILDS_DATA = [
     ]
   }
 ];
+
+
+/**
+ * 各流派真實 YouTube 1.0 實戰展示與攻略影片對應表
+ */
+export const BUILD_VIDEOS = {
+  "master-at-arms-charged-slash": {
+    id: "zvOYo12D5XE",
+    url: "https://www.youtube.com/watch?v=zvOYo12D5XE",
+    title: "[PoE 2] HUGE T15 Update! - Duelist Master at Arms Build",
+    channel: "ronarray"
+  },
+  "infiltrator-freezing-trap": {
+    id: "5f_bnXEENf4",
+    url: "https://www.youtube.com/watch?v=5f_bnXEENf4",
+    title: "The TRAPPER SHADOW Build Archetype - PoE2 Showcase",
+    channel: "ZiggyD Gaming & Path of Exile"
+  },
+  "tactician-stormblast-crossbow": {
+    id: "XnZjc1ovLTw",
+    url: "https://www.youtube.com/watch?v=XnZjc1ovLTw",
+    title: "Mercenary Crossbow Build Diary - Mapping Ver Completed! | PoE 2 1.0",
+    channel: "Bigdaddy"
+  },
+  "chayula-chaos-monk": {
+    id: "SPv5GkfT8Oc",
+    url: "https://www.youtube.com/watch?v=SPv5GkfT8Oc",
+    title: "Chaos Null Trap Chayula - League Starter Build [Path of Exile 2]",
+    channel: "jungroan"
+  },
+  "martial-artist-whirling-assault": {
+    id: "s5znmQKtKqc",
+    url: "https://www.youtube.com/watch?v=s5znmQKtKqc",
+    title: "The Most Satisfying Endgame Build! Whirling Assault Martial Artist Guide",
+    channel: "Peuget2"
+  },
+  "assassin-bloodied-blade": {
+    id: "w_Ol0nMVnzo",
+    url: "https://www.youtube.com/watch?v=w_Ol0nMVnzo",
+    title: "Daggers Assassin Deletes Bosses | PoE 2 1.0 Build Showcase",
+    channel: "Hexxat Gaming"
+  },
+  "gemling-attribute-stacker": {
+    id: "tE62kufdsd0",
+    url: "https://www.youtube.com/watch?v=tE62kufdsd0",
+    title: "[PoE2 1.0] Gemling Legionnaire 1-Button Endgame Showcase/Overview",
+    channel: "Squishy"
+  },
+  "infernalist-raging-spirits": {
+    id: "PVd_YhSrLJA",
+    url: "https://www.youtube.com/watch?v=PVd_YhSrLJA",
+    title: "PoE 2 1.0 Infernalist Minion Bomber — Endgame Showcase & Update",
+    channel: "FIDISTI"
+  },
+  "deadeye-lightning-arrow": {
+    id: "1cR2FsiVDEM",
+    url: "https://www.youtube.com/watch?v=1cR2FsiVDEM",
+    title: "THE MOST OP LIGHTNING ARROW DEADEYE BUILD | POE 2 Showcase",
+    channel: "KaidGames2"
+  },
+  "varashta-tri-element-sorceress": {
+    id: "dNimxIrfgbE",
+    url: "https://www.youtube.com/watch?v=dNimxIrfgbE",
+    title: "Double Djinn Blaster Build - Disciple of Varashta Starter - POE 2 Guide",
+    channel: "P4wnyhof"
+  },
+  "titan-heavy-slam": {
+    id: "ZlvCJHDg2OU",
+    url: "https://www.youtube.com/watch?v=ZlvCJHDg2OU",
+    title: "Hammer of the Gods Spam Titan Build Showcase | POE 2",
+    channel: "MisoxShiru"
+  },
+  "spirit-walker-lightning-spear": {
+    id: "0wyEtmJkjkg",
+    url: "https://www.youtube.com/watch?v=0wyEtmJkjkg",
+    title: "Path of Exile 2 Spirit Walker Build - Lightning Spear Huntress",
+    channel: "Fextralife"
+  },
+  "pathfinder-poison-conc": {
+    id: "Gd6s9dgvGW8",
+    url: "https://www.youtube.com/watch?v=Gd6s9dgvGW8",
+    title: "Poison Pathfinder League Start Guide - PoE 2 1.0",
+    channel: "Path of Evening"
+  },
+  "oracle-entangle-totem": {
+    id: "EZ46yGnARew",
+    url: "https://www.youtube.com/watch?v=EZ46yGnARew",
+    title: "Path of Exile 2 Plant Daddy Oracle Druid Build Guide",
+    channel: "Raxxanterax"
+  }
+};
