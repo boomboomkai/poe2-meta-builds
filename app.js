@@ -11,6 +11,13 @@ import {
   BUILDS_DATA
 } from "./data.js";
 import { mountPassiveTreeViewer } from "./tree-viewer.js";
+import {
+  CLASS_ART_MAP,
+  getBuildIconKey,
+  guessIconKeyByText,
+  renderOfficialSkillIcon,
+  renderClassPortrait
+} from "./official-icons.js";
 
 let activeTreeCleanup = null;
 
@@ -208,18 +215,20 @@ function renderClassHub() {
         .map((asc) => `<span class="asc-mini-tag">${asc}</span>`)
         .join("");
 
+      const bgArt = CLASS_ART_MAP[cls.id] || "";
       return `
         <article
           class="class-hub-card"
           data-class-id="${cls.id}"
-          style="--class-accent:${cls.color};"
+          style="--class-accent:${cls.color}; --class-bg:url('${bgArt}');"
           tabindex="0"
           role="button"
           aria-label="進入 ${cls.id} 職業專區"
         >
+          <div class="class-card-art-bg" aria-hidden="true"></div>
           <div class="class-card-head">
             <div class="class-identity">
-              <div class="class-icon-badge">${cls.icon}</div>
+              ${renderClassPortrait(cls.id, 54)}
               <div>
                 <h3>${cls.id}</h3>
                 <span class="class-en-sub">${cls.en}</span>
@@ -280,7 +289,7 @@ function enterClassZone(classId, presetAscendancy = "all") {
 /** 頂部職業快速切換膠囊 */
 function renderQuickClassSwitch() {
   const buttons = [
-    `<button type="button" class="quick-class-btn ${state.selectedClass === "ALL" ? "active" : ""}" data-qclass="ALL">全部職業</button>`,
+    `<button type="button" class="quick-class-btn ${state.selectedClass === "ALL" ? "active" : ""}" data-qclass="ALL">✦ 全部職業</button>`,
     ...CLASSES_META.map(
       (c) => `
         <button
@@ -288,7 +297,8 @@ function renderQuickClassSwitch() {
           class="quick-class-btn ${state.selectedClass === c.id ? "active" : ""}"
           data-qclass="${c.id}"
         >
-          ${c.icon} ${c.id}
+          ${renderClassPortrait(c.id, 22)}
+          <span>${c.id}</span>
         </button>
       `
     )
@@ -308,7 +318,7 @@ function renderClassBanner() {
     selectedClassBanner.style.setProperty("--class-accent", "#c89b54");
     selectedClassBanner.innerHTML = `
       <div class="class-banner-left">
-        <div class="banner-icon">🏆</div>
+        ${renderOfficialSkillIcon("sword", 62, "keystone")}
         <div>
           <div class="step-badge" style="margin-bottom:6px;">STEP 2 • 挑選流派</div>
           <h2>全職業綜合流派排行榜</h2>
@@ -336,7 +346,7 @@ function renderClassBanner() {
   selectedClassBanner.style.setProperty("--class-accent", cls.color);
   selectedClassBanner.innerHTML = `
     <div class="class-banner-left">
-      <div class="banner-icon">${cls.icon}</div>
+      ${renderClassPortrait(cls.id, 66)}
       <div>
         <div class="step-badge" style="margin-bottom:6px;">STEP 2 • ${cls.id}專區 — 挑選昇華與流派</div>
         <h2>${cls.id}專區（${cls.en}）</h2>
@@ -517,11 +527,15 @@ function renderBuilds() {
                 </td>
 
                 <td class="col-skill" data-label="主打技能">
-                  <div class="skill-cell-main">
-                    <span class="gem-dot dot-${b.mainSkill.gemColor}"></span>
-                    <span>${mainSkillShort}</span>
+                  <div class="skill-official-row">
+                    ${renderOfficialSkillIcon(getBuildIconKey(b.id), 40, "notable")}
+                    <div>
+                      <div class="skill-cell-main">
+                        <span>${mainSkillShort}</span>
+                      </div>
+                      <div class="skill-cell-sub">搭配：${spiritSkill ? spiritSkill.name.split("（")[0] : "-"}</div>
+                    </div>
                   </div>
-                  <div class="skill-cell-sub">搭配：${spiritSkill ? spiritSkill.name.split("（")[0] : "-"}</div>
                 </td>
 
                 <td class="col-metric col-pop" data-label="使用率">
@@ -625,17 +639,20 @@ function openBuildModal(buildId) {
     </div>
 
     <div class="modal-tabs" role="tablist">
-      <button class="modal-tab-btn active" data-mtab="skills">💎 技能寶石連線</button>
-      <button class="modal-tab-btn" data-mtab="passives">🌿 天賦與昇華點法</button>
-      <button class="modal-tab-btn" data-mtab="gear">🛡️ 裝備與詞綴搭配</button>
-      <button class="modal-tab-btn" data-mtab="review">⚖️ 優缺點與防禦機制</button>
+      <button class="modal-tab-btn active" data-mtab="skills">❖ 技能寶石連線</button>
+      <button class="modal-tab-btn" data-mtab="passives">❖ 天賦與昇華點法</button>
+      <button class="modal-tab-btn" data-mtab="gear">❖ 裝備與詞綴搭配</button>
+      <button class="modal-tab-btn" data-mtab="review">❖ 優缺點與防禦機制</button>
     </div>
 
     <!-- 分頁 1：技能寶石 -->
     <div class="modal-tab-panel active" id="mtab-skills">
       <div class="skill-block">
         <div class="skill-block-title">
-          <h4><span class="gem-dot dot-${b.mainSkill.gemColor}"></span>核心主技能：${b.mainSkill.name}</h4>
+          <div class="skill-title-with-icon">
+            ${renderOfficialSkillIcon(getBuildIconKey(b.id), 48, "keystone")}
+            <h4>核心主技能：${b.mainSkill.name}</h4>
+          </div>
           <span class="tag-gold">終局 5 連輔助寶石採納率</span>
         </div>
         <div class="support-list">
@@ -644,7 +661,10 @@ function openBuildModal(buildId) {
               (s) => `
               <div class="support-item">
                 <div class="support-top">
-                  <span><span class="gem-dot dot-${s.color}"></span>${s.name}</span>
+                  <span class="support-name-wrap">
+                    ${renderOfficialSkillIcon(guessIconKeyByText(s.name), 32, "small")}
+                    <span>${s.name}</span>
+                  </span>
                   <strong class="gold-text">${s.adopt}%</strong>
                 </div>
                 <div class="rating-bar"><div class="rating-fill" style="width:${s.adopt}%"></div></div>
@@ -665,9 +685,12 @@ function openBuildModal(buildId) {
               (sk) => `
               <div class="support-item">
                 <div class="support-top">
-                  <strong><span class="gem-dot dot-${sk.color}"></span>${sk.name}</strong>
+                  <strong class="support-name-wrap">
+                    ${renderOfficialSkillIcon(guessIconKeyByText(sk.name + " " + sk.role), 34, "notable")}
+                    <span>${sk.name}</span>
+                  </strong>
                 </div>
-                <div style="font-size:0.8rem; color:var(--text-secondary);">${sk.role}</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px;">${sk.role}</div>
               </div>
             `
             )
@@ -679,7 +702,7 @@ function openBuildModal(buildId) {
     <!-- 分頁 2：天賦與昇華 -->
     <div class="modal-tab-panel" id="mtab-passives">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h4 style="color:var(--gold-light);">🌌 遊戲內建議天賦樹配點圖（官方 4,893 節點可互動縮放）</h4>
+        <h4 style="color:var(--gold-light);">❖ 遊戲內建議天賦樹配點圖（官方 4,893 節點與真實遊戲圖示）</h4>
       </div>
       <div id="passiveTreeMount" class="passive-tree-mount"></div>
 
@@ -705,7 +728,10 @@ function openBuildModal(buildId) {
             (k) => `
             <div class="stat-item-card">
               <div class="stat-item-top">
-                <span class="stat-item-name name-keystone">${k.name}</span>
+                <span class="support-name-wrap">
+                  ${renderOfficialSkillIcon(guessIconKeyByText(k.name), 38, "keystone")}
+                  <span class="stat-item-name name-keystone">${k.name}</span>
+                </span>
                 <strong class="gold-text">採用率 ${k.adopt}%</strong>
               </div>
               <p class="stat-item-desc">${k.note}</p>
@@ -986,7 +1012,10 @@ function renderUniquesAndKeystones() {
     (u) => `
       <div class="stat-item-card">
         <div class="stat-item-top">
-          <span class="stat-item-name name-unique">${u.name}</span>
+          <span class="support-name-wrap">
+            ${renderOfficialSkillIcon(guessIconKeyByText(u.name + " " + u.slot), 36, "jewel")}
+            <span class="stat-item-name name-unique">${u.name}</span>
+          </span>
           <span class="stat-item-slot">${u.slot}</span>
         </div>
         <p class="stat-item-desc">${u.desc}</p>
@@ -1006,7 +1035,10 @@ function renderUniquesAndKeystones() {
     (k) => `
       <div class="stat-item-card">
         <div class="stat-item-top">
-          <span class="stat-item-name name-keystone">${k.name}</span>
+          <span class="support-name-wrap">
+            ${renderOfficialSkillIcon(guessIconKeyByText(k.name), 38, "keystone")}
+            <span class="stat-item-name name-keystone">${k.name}</span>
+          </span>
           <span class="stat-item-slot">${k.slot}</span>
         </div>
         <p class="stat-item-desc">${k.desc}</p>
