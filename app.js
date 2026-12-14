@@ -22,6 +22,11 @@ import {
 
 let activeTreeCleanup = null;
 
+/** 移除純英文括號備註（保留中文括號說明），讓技能與天賦分支以純中文呈現 */
+function zhOnly(text = "") {
+  return text.replace(/（[A-Za-z0-9\s':+\-/.&]+）/g, "").replace(/\([A-Za-z0-9\s':+\-/.&]+\)/g, "").trim();
+}
+
 // ==================== 應用程式狀態 ====================
 const state = {
   activeView: "rankings",
@@ -685,7 +690,7 @@ function openBuildModal(buildId) {
         <div class="skill-block-title">
           <div class="skill-title-with-icon">
             ${renderOfficialSkillIcon(getBuildIconKey(b.id), 48, "keystone")}
-            <h4>核心主技能：${b.mainSkill.name}</h4>
+            <h4>核心主技能：${zhOnly(b.mainSkill.name)}</h4>
           </div>
           <span class="tag-gold">終局 5 連輔助寶石採納率</span>
         </div>
@@ -697,7 +702,7 @@ function openBuildModal(buildId) {
                 <div class="support-top">
                   <span class="support-name-wrap">
                     ${renderOfficialSkillIcon(guessIconKeyByText(s.name), 32, "small")}
-                    <span>${s.name}</span>
+                    <span>${zhOnly(s.name)}</span>
                   </span>
                   <strong class="gold-text">${s.adopt}%</strong>
                 </div>
@@ -711,7 +716,7 @@ function openBuildModal(buildId) {
 
       <div class="skill-block">
         <div class="skill-block-title">
-          <h4>精魂（Spirit）光環、觸發與副技能配置</h4>
+          <h4>精魂光環、觸發與副技能配置</h4>
         </div>
         <div class="support-list">
           ${b.secondarySkills
@@ -721,7 +726,7 @@ function openBuildModal(buildId) {
                 <div class="support-top">
                   <strong class="support-name-wrap">
                     ${renderOfficialSkillIcon(guessIconKeyByText(sk.name + " " + sk.role), 34, "notable")}
-                    <span>${sk.name}</span>
+                    <span>${zhOnly(sk.name)}</span>
                   </strong>
                 </div>
                 <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:4px;">${sk.role}</div>
@@ -736,7 +741,7 @@ function openBuildModal(buildId) {
     <!-- 分頁 2：天賦與昇華 -->
     <div class="modal-tab-panel" id="mtab-passives">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h4 style="color:var(--gold-light);">❖ 遊戲內建議天賦樹配點圖（官方 4,893 節點與真實遊戲圖示）</h4>
+        <h4 style="color:var(--gold-light);">❖ 遊戲內建議天賦樹配點圖（官方 4,893 節點全中文顯示）</h4>
       </div>
       <div id="passiveTreeMount" class="passive-tree-mount"></div>
 
@@ -747,7 +752,7 @@ function openBuildModal(buildId) {
             (a) => `
             <div class="asc-step">
               <div class="asc-step-num">第 ${a.step} 昇華</div>
-              <strong>${a.name}</strong>
+              <strong>${zhOnly(a.name)}</strong>
               <span>${a.desc}</span>
             </div>
           `
@@ -755,7 +760,7 @@ function openBuildModal(buildId) {
           .join("")}
       </div>
 
-      <h4 style="margin-bottom:10px; color:var(--gold-light);">核心天賦大點（Keystones）採用率</h4>
+      <h4 style="margin-bottom:10px; color:var(--gold-light);">核心天賦大點採用率</h4>
       <div class="stat-card-list">
         ${b.keystones
           .map(
@@ -764,7 +769,7 @@ function openBuildModal(buildId) {
               <div class="stat-item-top">
                 <span class="support-name-wrap">
                   ${renderOfficialSkillIcon(guessIconKeyByText(k.name), 38, "keystone")}
-                  <span class="stat-item-name name-keystone">${k.name}</span>
+                  <span class="stat-item-name name-keystone">${zhOnly(k.name)}</span>
                 </span>
                 <strong class="gold-text">採用率 ${k.adopt}%</strong>
               </div>

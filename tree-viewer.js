@@ -53,10 +53,10 @@ const OFFICIAL_FRAMES = {
 
 const NODE_TYPE_INFO = {
   0: { label: "小型天賦", radius: 34, iconScale: 0.72, frameScale: 2.25, badgeClass: "ntype-small" },
-  1: { label: "核心大點 Notable", radius: 56, iconScale: 0.78, frameScale: 2.28, badgeClass: "ntype-notable" },
-  2: { label: "基石大點 Keystone", radius: 82, iconScale: 0.78, frameScale: 2.32, badgeClass: "ntype-keystone" },
-  3: { label: "珠寶插槽 Jewel Socket", radius: 50, iconScale: 0.72, frameScale: 2.22, badgeClass: "ntype-jewel" },
-  4: { label: "職業起點 Class Start", radius: 105, iconScale: 0.8, frameScale: 2.2, badgeClass: "ntype-start" }
+  1: { label: "核心大點", radius: 56, iconScale: 0.78, frameScale: 2.28, badgeClass: "ntype-notable" },
+  2: { label: "基石大點", radius: 82, iconScale: 0.78, frameScale: 2.32, badgeClass: "ntype-keystone" },
+  3: { label: "珠寶插槽", radius: 50, iconScale: 0.72, frameScale: 2.22, badgeClass: "ntype-jewel" },
+  4: { label: "職業起點", radius: 105, iconScale: 0.8, frameScale: 2.2, badgeClass: "ntype-start" }
 };
 
 let cachedTreeData = null;
@@ -289,10 +289,10 @@ export async function mountPassiveTreeViewer(container, build) {
 
     const n = treeData.nodes[id];
     const typeInfo = NODE_TYPE_INFO[n[2]];
-    const rawName = n[3] || "未命名節點";
-    const zhName = NODE_ZH_MAP[rawName];
+    const rawName = n[3] || "天賦節點";
+    const zhName = NODE_ZH_MAP[rawName] || rawName;
     const isAlloc = allocatedSet.has(id);
-    const stats = n[4] || [];
+    const stats = (n[4] || []).flatMap((s) => s.split("\n")).filter(Boolean);
 
     tooltipEl.innerHTML = `
       <div class="tt-head">
@@ -301,14 +301,14 @@ export async function mountPassiveTreeViewer(container, build) {
             <span class="tt-type ${typeInfo.badgeClass}">${typeInfo.label}</span>
             <span class="tt-status ${isAlloc ? "tt-alloc" : "tt-unalloc"}">${isAlloc ? "✓ 本流派建議配點" : "未配置節點"}</span>
           </div>
-          <h4 class="tt-name">${zhName ? `${zhName}（${rawName}）` : rawName}</h4>
+          <h4 class="tt-name">${zhName}</h4>
         </div>
         <button type="button" class="tt-close" aria-label="關閉提示">✕</button>
       </div>
       ${
         stats.length > 0
           ? `<ul class="tt-stats">${stats.map((s) => `<li>${s}</li>`).join("")}</ul>`
-          : `<p class="tt-empty">此為天賦樹結構起始/連接節點。</p>`
+          : `<p class="tt-empty">此為天賦樹起始或結構連接節點。</p>`
       }
     `;
 
