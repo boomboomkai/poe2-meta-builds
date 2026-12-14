@@ -1,0 +1,991 @@
+/**
+ * POE2 瓦爾克拉斯流派統計中心 - 主程式邏輯（職業專區 → 選擇流派流程）
+ */
+import {
+  CLASSES_META,
+  ASCENDANCY_STATS,
+  WEAPON_STATS,
+  SPIRIT_STATS,
+  POPULAR_UNIQUES,
+  POPULAR_KEYSTONES,
+  BUILDS_DATA
+} from "./data.js";
+
+// ==================== 應用程式狀態 ====================
+const state = {
+  activeView: "rankings",
+  stage: "hub",            // "hub" = 職業專區大廳 | "builds" = 該職業（或全職業）流派清單
+  selectedClass: null,     // null 或基礎職業名稱（例如 "暗影刺客"），"ALL" 代表全職業綜合排行
+  selectedAscendancy: "all",
+  search: "",
+  tier: "all",
+  budget: "all",
+  sortBy: "popularity",
+  compareIds: []
+};
+
+// ==================== DOM 元素參考 ====================
+const navTabs = document.querySelectorAll(".nav-tab");
+const viewSections = document.querySelectorAll(".view-section");
+
+const classHubStage = document.getElementById("classHubStage");
+const classHubGrid = document.getElementById("classHubGrid");
+const viewAllBuildsBtn = document.getElementById("viewAllBuildsBtn");
+
+const classBuildsStage = document.getElementById("classBuildsStage");
+const backToHubBtn = document.getElementById("backToHubBtn");
+const zoneQuickSwitch = document.getElementById("zoneQuickSwitch");
+const selectedClassBanner = document.getElementById("selectedClassBanner");
+const ascendancyPillsWrap = document.getElementById("ascendancyPillsWrap");
+
+const searchInput = document.getElementById("searchInput");
+const clearSearchBtn = document.getElementById("clearSearchBtn");
+const tierFilter = document.getElementById("tierFilter");
+const budgetFilter = document.getElementById("budgetFilter");
+const sortSelect = document.getElementById("sortSelect");
+const resultsCount = document.getElementById("resultsCount");
+const buildsListContainer = document.getElementById("buildsListContainer");
+
+const compareCountText = document.getElementById("compareCountText");
+const openCompareBtn = document.getElementById("openCompareBtn");
+const clearCompareBtn = document.getElementById("clearCompareBtn");
+
+const buildModal = document.getElementById("buildModal");
+const modalContent = document.getElementById("modalContent");
+const closeModalBtn = document.getElementById("closeModalBtn");
+
+const compareModal = document.getElementById("compareModal");
+const compareModalContent = document.getElementById("compareModalContent");
+const closeCompareModalBtn = document.getElementById("closeCompareModalBtn");
+
+// ==================== 初始化 ====================
+function init() {
+  bindEvents();
+  renderClassHub();
+  renderAnalytics();
+  renderUniquesAndKeystones();
+  updateCompareBar();
+  syncStageVisibility();
+}
+
+/** 綁定介面互動事件 */
+function bindEvents() {
+  // 主導覽頁籤切換
+  navTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      switchView(tab.dataset.view);
+    });
+  });
+
+  // 全職業綜合排行按鈕
+  viewAllBuildsBtn.addEventListener("click", () => {
+    enterClassZone("ALL");
+  });
+
+  // 返回職業專區大廳
+  backToHubBtn.addEventListener("click", () => {
+    state.stage = "hub";
+    state.selectedClass = null;
+    state.selectedAscendancy = "all";
+    resetSubFilters();
+    syncStageVisibility();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // 搜尋與篩選
+  searchInput.addEventListener("input", (e) => {
+    state.search = e.target.value.trim();
+    clearSearchBtn.hidden = !state.search;
+    renderBuilds();
+  });
+
+  clearSearchBtn.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    clearSearchBtn.hidden = true;
+    renderBuilds();
+  });
+
+  tierFilter.addEventListener("change", (e) => {
+    state.tier = e.target.value;
+    renderBuilds();
+  });
+
+  budgetFilter.addEventListener("change", (e) => {
+    state.budget = e.target.value;
+    renderBuilds();
+  });
+
+  sortSelect.addEventListener("change", (e) => {
+    state.sortBy = e.target.value;
+    renderBuilds();
+  });
+
+  // 比較功能按鈕
+  openCompareBtn.addEventListener("click", openCompareModal);
+  clearCompareBtn.addEventListener("click", () => {
+    state.compareIds = [];
+    updateCompareBar();
+    if (state.stage === "builds") renderBuilds();
+  });
+
+  // Modal 關閉事件
+  closeModalBtn.addEventListener("click", () => closeModal(buildModal));
+  closeCompareModalBtn.addEventListener("click", () => closeModal(compareModal));
+
+  [buildModal, compareModal].forEach((overlay) => {
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeModal(overlay);
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!buildModal.hidden) closeModal(buildModal);
+      if (!compareModal.hidden) closeModal(compareModal);
+    }
+  });
+}
+
+function resetSubFilters() {
+  state.search = "";
+  state.tier = "all";
+  state.budget = "all";
+  state.sortBy = "popularity";
+  searchInput.value = "";
+  clearSearchBtn.hidden = true;
+  tierFilter.value = "all";
+  budgetFilter.value = "all";
+  sortSelect.value = "popularity";
+}
+
+/** 切換主視圖 */
+function switchView(viewName) {
+  state.activeView = viewName;
+  navTabs.forEach((t) => {
+    const isActive = t.dataset.view === viewName;
+    t.classList.toggle("active", isActive);
+    t.setAttribute("aria-selected", String(isActive));
+  });
+  viewSections.forEach((sec) => {
+    sec.classList.toggle("active", sec.id === `view-${viewName}`);
+  });
+}
+
+/** 同步職業專區大廳 vs 職業流派內頁的顯示狀態 */
+function syncStageVisibility() {
+  const isHub = state.stage === "hub";
+  classHubStage.hidden = !isHub;
+  classBuildsStage.hidden = isHub;
+}
+
+// ==================== 步驟一：職業專區大廳渲染 ====================
+function getClassStats(classId) {
+  const builds = BUILDS_DATA.filter((b) => b.baseClass === classId);
+  const totalPct = builds.reduce((sum, b) => sum + b.popularity, 0);
+  const totalPlayers = builds.reduce((sum, b) => sum + b.players, 0);
+  const ascendancies = [...new Set(builds.map((b) => b.ascendancy))];
+  return { builds, totalPct, totalPlayers, ascendancies };
+}
+
+function renderClassHub() {
+  // 依該職業總市佔率由高到低排序呈現
+  const enriched = CLASSES_META.map((cls) => ({
+    ...cls,
+    stats: getClassStats(cls.id)
+  })).sort((a, b) => b.stats.totalPct - a.stats.totalPct);
+
+  classHubGrid.innerHTML = enriched
+    .map((cls) => {
+      const attrDots = cls.attributes
+        .map((a) => `<span class="gem-dot dot-${a}" style="margin-right:0;"></span>`)
+        .join("");
+
+      const ascTags = cls.stats.ascendancies
+        .map((asc) => `<span class="asc-mini-tag">${asc}</span>`)
+        .join("");
+
+      return `
+        <article
+          class="class-hub-card"
+          data-class-id="${cls.id}"
+          style="--class-accent:${cls.color};"
+          tabindex="0"
+          role="button"
+          aria-label="進入 ${cls.id} 職業專區"
+        >
+          <div class="class-card-head">
+            <div class="class-identity">
+              <div class="class-icon-badge">${cls.icon}</div>
+              <div>
+                <h3>${cls.id}</h3>
+                <span class="class-en-sub">${cls.en}</span>
+              </div>
+            </div>
+            <div class="class-share-box">
+              <span class="class-share-pct">${cls.stats.totalPct.toFixed(1)}%</span>
+              <span class="class-share-sub">${cls.stats.totalPlayers.toLocaleString()} 人</span>
+            </div>
+          </div>
+
+          <div class="class-attr-row">
+            <span class="attr-pill">${attrDots} ${cls.attrLabel}</span>
+          </div>
+
+          <p class="class-tagline">${cls.tagline}</p>
+
+          <div class="class-asc-tags">
+            ${ascTags}
+          </div>
+
+          <div class="class-card-foot">
+            <span class="class-build-count">收錄 <strong>${cls.stats.builds.length}</strong> 套熱門流派</span>
+            <span class="class-enter-cta">進入專區 →</span>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  classHubGrid.querySelectorAll(".class-hub-card").forEach((card) => {
+    const handleEnter = () => enterClassZone(card.dataset.classId);
+    card.addEventListener("click", handleEnter);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleEnter();
+      }
+    });
+  });
+}
+
+// ==================== 步驟二：進入職業專區並選擇流派 ====================
+function enterClassZone(classId, presetAscendancy = "all") {
+  state.stage = "builds";
+  state.selectedClass = classId;
+  state.selectedAscendancy = presetAscendancy;
+  resetSubFilters();
+
+  renderQuickClassSwitch();
+  renderClassBanner();
+  renderAscendancyPills();
+  renderBuilds();
+  syncStageVisibility();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/** 頂部職業快速切換膠囊 */
+function renderQuickClassSwitch() {
+  const buttons = [
+    `<button type="button" class="quick-class-btn ${state.selectedClass === "ALL" ? "active" : ""}" data-qclass="ALL">全部職業</button>`,
+    ...CLASSES_META.map(
+      (c) => `
+        <button
+          type="button"
+          class="quick-class-btn ${state.selectedClass === c.id ? "active" : ""}"
+          data-qclass="${c.id}"
+        >
+          ${c.icon} ${c.id}
+        </button>
+      `
+    )
+  ];
+
+  zoneQuickSwitch.innerHTML = buttons.join("");
+  zoneQuickSwitch.querySelectorAll(".quick-class-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      enterClassZone(btn.dataset.qclass);
+    });
+  });
+}
+
+/** 職業專區介紹橫幅 */
+function renderClassBanner() {
+  if (state.selectedClass === "ALL") {
+    selectedClassBanner.style.setProperty("--class-accent", "#c89b54");
+    selectedClassBanner.innerHTML = `
+      <div class="class-banner-left">
+        <div class="banner-icon">🏆</div>
+        <div>
+          <div class="step-badge" style="margin-bottom:6px;">STEP 2 • 挑選流派</div>
+          <h2>全職業綜合流派排行榜</h2>
+          <p>一次瀏覽瓦爾克拉斯全 10 大職業的 14 套主流終局流派，支援多維度篩選與並排比較。</p>
+        </div>
+      </div>
+      <div class="class-banner-stats">
+        <div class="banner-stat">
+          <span>收錄流派</span>
+          <strong>${BUILDS_DATA.length} 套</strong>
+        </div>
+        <div class="banner-stat">
+          <span>統計樣本</span>
+          <strong>142,860</strong>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const cls = CLASSES_META.find((c) => c.id === state.selectedClass);
+  if (!cls) return;
+  const stats = getClassStats(cls.id);
+
+  selectedClassBanner.style.setProperty("--class-accent", cls.color);
+  selectedClassBanner.innerHTML = `
+    <div class="class-banner-left">
+      <div class="banner-icon">${cls.icon}</div>
+      <div>
+        <div class="step-badge" style="margin-bottom:6px;">STEP 2 • ${cls.id}專區 — 挑選昇華與流派</div>
+        <h2>${cls.id}專區（${cls.en}）</h2>
+        <p>${cls.tagline} 主屬性：<strong>${cls.attrLabel}</strong>。</p>
+      </div>
+    </div>
+    <div class="class-banner-stats">
+      <div class="banner-stat">
+        <span>職業總市佔</span>
+        <strong>${stats.totalPct.toFixed(1)}%</strong>
+      </div>
+      <div class="banner-stat">
+        <span>天梯人數</span>
+        <strong>${stats.totalPlayers.toLocaleString()}</strong>
+      </div>
+      <div class="banner-stat">
+        <span>熱門流派</span>
+        <strong>${stats.builds.length} 套</strong>
+      </div>
+    </div>
+  `;
+}
+
+/** 該職業底下的昇華快速篩選膠囊 */
+function renderAscendancyPills() {
+  const pool =
+    state.selectedClass === "ALL"
+      ? BUILDS_DATA
+      : BUILDS_DATA.filter((b) => b.baseClass === state.selectedClass);
+
+  const ascendancies = [...new Set(pool.map((b) => b.ascendancy))];
+
+  if (ascendancies.length <= 1 && state.selectedClass !== "ALL") {
+    ascendancyPillsWrap.innerHTML = `
+      <span class="asc-pills-label">目前昇華：</span>
+      <span class="asc-pill-btn active">${ascendancies[0] || "全部"}（${pool.length} 套流派）</span>
+    `;
+    return;
+  }
+
+  const pillsHtml = [
+    `<span class="asc-pills-label">篩選昇華：</span>`,
+    `<button type="button" class="asc-pill-btn ${state.selectedAscendancy === "all" ? "active" : ""}" data-asc="all">全部昇華（${pool.length}）</button>`,
+    ...ascendancies.map((asc) => {
+      const cnt = pool.filter((b) => b.ascendancy === asc).length;
+      return `
+        <button
+          type="button"
+          class="asc-pill-btn ${state.selectedAscendancy === asc ? "active" : ""}"
+          data-asc="${asc}"
+        >
+          ${asc}（${cnt}）
+        </button>
+      `;
+    })
+  ];
+
+  ascendancyPillsWrap.innerHTML = pillsHtml.join("");
+  ascendancyPillsWrap.querySelectorAll(".asc-pill-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.selectedAscendancy = btn.dataset.asc;
+      renderAscendancyPills();
+      renderBuilds();
+    });
+  });
+}
+
+// ==================== 流派卡片列表渲染 ====================
+function getFilteredBuilds() {
+  const kw = state.search.toLowerCase();
+  const filtered = BUILDS_DATA.filter((b) => {
+    if (state.selectedClass && state.selectedClass !== "ALL" && b.baseClass !== state.selectedClass) {
+      return false;
+    }
+    if (state.selectedAscendancy !== "all" && b.ascendancy !== state.selectedAscendancy) {
+      return false;
+    }
+    if (state.tier !== "all" && b.tier !== state.tier) return false;
+    if (state.budget !== "all" && b.budget !== state.budget) return false;
+
+    if (kw) {
+      const searchable = [
+        b.name,
+        b.enName,
+        b.baseClass,
+        b.ascendancy,
+        b.ascendancyEn,
+        b.damageType,
+        b.mainSkill.name,
+        ...b.mainSkill.supports.map((s) => s.name),
+        ...b.secondarySkills.map((s) => s.name),
+        ...b.gear.map((g) => g.name),
+        ...b.keystones.map((k) => k.name)
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!searchable.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    if (state.sortBy === "popularity") return b.popularity - a.popularity;
+    if (state.sortBy === "clearSpeed") return b.ratings.clearSpeed - a.ratings.clearSpeed;
+    if (state.sortBy === "bossing") return b.ratings.bossing - a.ratings.bossing;
+    if (state.sortBy === "survivability") return b.ratings.survivability - a.ratings.survivability;
+    return 0;
+  });
+
+  return filtered;
+}
+
+/** 依分數回傳視覺語意樣式 */
+function getScoreTone(score) {
+  if (score >= 90) return "high";
+  if (score >= 82) return "mid";
+  return "warn";
+}
+
+function renderBuilds() {
+  const builds = getFilteredBuilds();
+  const scopeLabel = state.selectedClass === "ALL" ? "全職業" : `${state.selectedClass}專區`;
+  resultsCount.textContent = `${scopeLabel}：顯示 ${builds.length} 個流派（點擊表頭數值可快速排序）`;
+
+  if (builds.length === 0) {
+    buildsListContainer.innerHTML = `
+      <div class="empty-state">
+        <h3>此專區內找不到符合條件的流派</h3>
+        <p style="margin-top:8px;">請放寬梯隊、預算或搜尋關鍵字，或切換至其他職業專區瀏覽。</p>
+      </div>
+    `;
+    return;
+  }
+
+  const maxPop = Math.max(...BUILDS_DATA.map((x) => x.popularity));
+
+  const sortArrow = (key) => (state.sortBy === key ? " ▼" : "");
+
+  buildsListContainer.innerHTML = `
+    <table class="builds-table" aria-label="POE2 熱門流派條列式統計表">
+      <thead>
+        <tr>
+          <th class="col-rank">排名 / 梯隊</th>
+          <th class="col-build">流派名稱 / 昇華</th>
+          <th class="col-skill">主打技能</th>
+          <th class="col-metric sortable ${state.sortBy === "popularity" ? "sorted" : ""}" data-sort="popularity">使用率${sortArrow("popularity")}</th>
+          <th class="col-metric sortable ${state.sortBy === "clearSpeed" ? "sorted" : ""}" data-sort="clearSpeed">清怪效率${sortArrow("clearSpeed")}</th>
+          <th class="col-metric sortable ${state.sortBy === "bossing" ? "sorted" : ""}" data-sort="bossing">打王爆發${sortArrow("bossing")}</th>
+          <th class="col-metric sortable ${state.sortBy === "survivability" ? "sorted" : ""}" data-sort="survivability">存活機率${sortArrow("survivability")}</th>
+          <th class="col-budget">造價</th>
+          <th class="col-actions">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${builds
+          .map((b, idx) => {
+            const isSelected = state.compareIds.includes(b.id);
+            const mainSkillShort = b.mainSkill.name.split("（")[0];
+            const spiritSkill = b.secondarySkills.find((s) => s.color === "spirit") || b.secondarySkills[0];
+            const popBarPct = Math.min(100, (b.popularity / maxPop) * 100);
+            const displayRank = state.selectedClass === "ALL" ? `#${b.rank}` : `#${idx + 1}`;
+
+            return `
+              <tr class="${isSelected ? "selected-compare" : ""}" data-id="${b.id}">
+                <td class="col-rank">
+                  <div class="rank-cell">
+                    <span class="rank-num">${displayRank}</span>
+                    <span class="tier-badge tier-${b.tier}">${b.tier}</span>
+                  </div>
+                </td>
+
+                <td class="col-build">
+                  <div class="build-name-main">${b.name}</div>
+                  <div class="build-sub-meta">
+                    <span class="class-tag">${b.baseClass} • ${b.ascendancy}</span>
+                    <span class="dmg-tag">${b.damageType}</span>
+                  </div>
+                </td>
+
+                <td class="col-skill">
+                  <div class="skill-cell-main">
+                    <span class="gem-dot dot-${b.mainSkill.gemColor}"></span>
+                    <span>${mainSkillShort}</span>
+                  </div>
+                  <div class="skill-cell-sub">搭配：${spiritSkill ? spiritSkill.name.split("（")[0] : "-"}</div>
+                </td>
+
+                <td class="col-metric">
+                  <div class="metric-val-row">
+                    <span class="metric-num gold-text">${b.popularity.toFixed(1)}%</span>
+                    <span class="metric-sub">${b.players.toLocaleString()}人</span>
+                  </div>
+                  <div class="metric-bar"><div class="metric-bar-fill fill-pop" style="width:${popBarPct}%"></div></div>
+                </td>
+
+                <td class="col-metric">
+                  <div class="metric-val-row">
+                    <span class="metric-num ${getScoreTone(b.ratings.clearSpeed)}">${b.ratings.clearSpeed}</span>
+                    <span class="metric-sub">/ 100</span>
+                  </div>
+                  <div class="metric-bar"><div class="metric-bar-fill fill-clear" style="width:${b.ratings.clearSpeed}%"></div></div>
+                </td>
+
+                <td class="col-metric">
+                  <div class="metric-val-row">
+                    <span class="metric-num ${getScoreTone(b.ratings.bossing)}">${b.ratings.bossing}</span>
+                    <span class="metric-sub">/ 100</span>
+                  </div>
+                  <div class="metric-bar"><div class="metric-bar-fill fill-boss" style="width:${b.ratings.bossing}%"></div></div>
+                </td>
+
+                <td class="col-metric">
+                  <div class="metric-val-row">
+                    <span class="metric-num ${getScoreTone(b.ratings.survivability)}">${b.ratings.survivability}%</span>
+                    <span class="metric-sub">生存力</span>
+                  </div>
+                  <div class="metric-bar"><div class="metric-bar-fill fill-surv" style="width:${b.ratings.survivability}%"></div></div>
+                </td>
+
+                <td class="col-budget">
+                  <span class="budget-badge budget-${b.budget}">${b.budget}</span>
+                </td>
+
+                <td class="col-actions">
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="compare-checkbox-btn ${isSelected ? "active" : ""}"
+                      data-compare-id="${b.id}"
+                    >
+                      ${isSelected ? "✓ 已選" : "+ 比較"}
+                    </button>
+                    <span class="detail-link">詳情 →</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
+
+  // 表頭點擊排序
+  buildsListContainer.querySelectorAll("th.sortable").forEach((th) => {
+    th.addEventListener("click", () => {
+      state.sortBy = th.dataset.sort;
+      sortSelect.value = state.sortBy;
+      renderBuilds();
+    });
+  });
+
+  // 每一列點擊開啟詳情，或點擊比較按鈕
+  buildsListContainer.querySelectorAll("tbody tr").forEach((tr) => {
+    tr.addEventListener("click", (e) => {
+      const compareBtn = e.target.closest(".compare-checkbox-btn");
+      if (compareBtn) {
+        e.stopPropagation();
+        toggleCompare(compareBtn.dataset.compareId);
+        return;
+      }
+      openBuildModal(tr.dataset.id);
+    });
+  });
+}
+
+// ==================== 流派深度解析 Modal ====================
+function openBuildModal(buildId) {
+  const b = BUILDS_DATA.find((item) => item.id === buildId);
+  if (!b) return;
+
+  modalContent.innerHTML = `
+    <div class="modal-hero">
+      <div class="modal-hero-top">
+        <span class="rank-num">#${b.rank}</span>
+        <span class="tier-badge tier-${b.tier}">${b.tier} 梯隊</span>
+        <span class="class-tag">${b.baseClass} — ${b.ascendancy} (${b.ascendancyEn})</span>
+        <span class="tag-gold">天梯市佔 ${b.popularity.toFixed(1)}%（約 ${b.players.toLocaleString()} 人）</span>
+      </div>
+      <h2 id="modalBuildTitle">${b.name}</h2>
+      <p>${b.summary}</p>
+    </div>
+
+    <div class="modal-tabs" role="tablist">
+      <button class="modal-tab-btn active" data-mtab="skills">💎 技能寶石連線</button>
+      <button class="modal-tab-btn" data-mtab="passives">🌿 天賦與昇華點法</button>
+      <button class="modal-tab-btn" data-mtab="gear">🛡️ 裝備與詞綴搭配</button>
+      <button class="modal-tab-btn" data-mtab="review">⚖️ 優缺點與防禦機制</button>
+    </div>
+
+    <!-- 分頁 1：技能寶石 -->
+    <div class="modal-tab-panel active" id="mtab-skills">
+      <div class="skill-block">
+        <div class="skill-block-title">
+          <h4><span class="gem-dot dot-${b.mainSkill.gemColor}"></span>核心主技能：${b.mainSkill.name}</h4>
+          <span class="tag-gold">終局 5 連輔助寶石採納率</span>
+        </div>
+        <div class="support-list">
+          ${b.mainSkill.supports
+            .map(
+              (s) => `
+              <div class="support-item">
+                <div class="support-top">
+                  <span><span class="gem-dot dot-${s.color}"></span>${s.name}</span>
+                  <strong class="gold-text">${s.adopt}%</strong>
+                </div>
+                <div class="rating-bar"><div class="rating-fill" style="width:${s.adopt}%"></div></div>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <div class="skill-block">
+        <div class="skill-block-title">
+          <h4>精魂（Spirit）光環、觸發與副技能配置</h4>
+        </div>
+        <div class="support-list">
+          ${b.secondarySkills
+            .map(
+              (sk) => `
+              <div class="support-item">
+                <div class="support-top">
+                  <strong><span class="gem-dot dot-${sk.color}"></span>${sk.name}</strong>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">${sk.role}</div>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：天賦與昇華 -->
+    <div class="modal-tab-panel" id="mtab-passives">
+      <h4 style="margin-bottom:10px; color:var(--gold-light);">昇華試煉推薦點法順序（1 → 4）</h4>
+      <div class="asc-order">
+        ${b.ascendancyOrder
+          .map(
+            (a) => `
+            <div class="asc-step">
+              <div class="asc-step-num">第 ${a.step} 昇華</div>
+              <strong>${a.name}</strong>
+              <span>${a.desc}</span>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+
+      <h4 style="margin-bottom:10px; color:var(--gold-light);">核心天賦大點（Keystones）採用率</h4>
+      <div class="stat-card-list">
+        ${b.keystones
+          .map(
+            (k) => `
+            <div class="stat-item-card">
+              <div class="stat-item-top">
+                <span class="stat-item-name name-keystone">${k.name}</span>
+                <strong class="gold-text">採用率 ${k.adopt}%</strong>
+              </div>
+              <p class="stat-item-desc">${k.note}</p>
+              <div class="bar-track"><div class="bar-fill" style="width:${k.adopt}%; background:linear-gradient(90deg, #8a6a35, #e8c47d);"></div></div>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+    </div>
+
+    <!-- 分頁 3：裝備與詞綴 -->
+    <div class="modal-tab-panel" id="mtab-gear">
+      <div class="gear-grid">
+        ${b.gear
+          .map(
+            (g) => `
+            <div class="gear-slot-card">
+              <div class="gear-slot-head">
+                <span class="slot-label">${g.slot}</span>
+                <span class="gear-adopt">採納率 ${g.adopt}%</span>
+              </div>
+              <div class="gear-item-name rarity-${g.rarity}">${g.name}</div>
+              <ul class="affix-list">
+                ${g.affixes.map((af) => `<li>${af}</li>`).join("")}
+              </ul>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+    </div>
+
+    <!-- 分頁 4：優缺點與防禦 -->
+    <div class="modal-tab-panel" id="mtab-review">
+      <div class="skill-block" style="margin-bottom:16px;">
+        <div style="display:flex; flex-wrap:wrap; gap:18px; font-size:0.9rem;">
+          <div><span style="color:var(--text-muted);">主要傷害類型：</span><strong>${b.damageType}</strong></div>
+          <div><span style="color:var(--text-muted);">核心防禦機制：</span><strong>${b.defenseLayer}</strong></div>
+          <div><span style="color:var(--text-muted);">預算造價定位：</span><strong class="gold-text">${b.budget}</strong></div>
+        </div>
+      </div>
+
+      <div class="pros-cons-grid">
+        <div class="pros-box">
+          <h4>✅ 流派優勢</h4>
+          <ul>${b.pros.map((p) => `<li>${p}</li>`).join("")}</ul>
+        </div>
+        <div class="cons-box">
+          <h4>⚠️ 注意事項與短板</h4>
+          <ul>${b.cons.map((c) => `<li>${c}</li>`).join("")}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const mTabs = modalContent.querySelectorAll(".modal-tab-btn");
+  const mPanels = modalContent.querySelectorAll(".modal-tab-panel");
+  mTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.mtab;
+      mTabs.forEach((bEl) => bEl.classList.toggle("active", bEl === btn));
+      mPanels.forEach((pEl) => pEl.classList.toggle("active", pEl.id === `mtab-${target}`));
+    });
+  });
+
+  buildModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeModal(overlay) {
+  overlay.hidden = true;
+  document.body.style.overflow = "";
+}
+
+// ==================== 流派並排比較功能 ====================
+function toggleCompare(buildId) {
+  const idx = state.compareIds.indexOf(buildId);
+  if (idx > -1) {
+    state.compareIds.splice(idx, 1);
+  } else {
+    if (state.compareIds.length >= 2) {
+      state.compareIds.shift();
+    }
+    state.compareIds.push(buildId);
+  }
+  updateCompareBar();
+  if (state.stage === "builds") renderBuilds();
+}
+
+function updateCompareBar() {
+  const count = state.compareIds.length;
+  compareCountText.textContent = `流派比較：已選 ${count} / 2`;
+  openCompareBtn.disabled = count < 2;
+  clearCompareBtn.hidden = count === 0;
+}
+
+function openCompareModal() {
+  if (state.compareIds.length < 2) return;
+  const [a, b] = state.compareIds.map((id) => BUILDS_DATA.find((x) => x.id === id));
+  if (!a || !b) return;
+
+  compareModalContent.innerHTML = `
+    <div class="modal-hero">
+      <h2 id="compareModalTitle">⚔️ 流派並排對比分析</h2>
+      <p>快速比較兩個流派在天梯人氣、四維能力、核心技能與關鍵裝備上的差異。</p>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>比較維度</th>
+          <th>${a.name} <span class="tier-badge tier-${a.tier}" style="margin-left:6px;">${a.tier}</span></th>
+          <th>${b.name} <span class="tier-badge tier-${b.tier}" style="margin-left:6px;">${b.tier}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>職業 / 昇華</th>
+          <td>${a.baseClass} — ${a.ascendancy}</td>
+          <td>${b.baseClass} — ${b.ascendancy}</td>
+        </tr>
+        <tr>
+          <th>天梯使用率</th>
+          <td><strong class="gold-text">${a.popularity.toFixed(1)}%</strong>（${a.players.toLocaleString()} 人）</td>
+          <td><strong class="gold-text">${b.popularity.toFixed(1)}%</strong>（${b.players.toLocaleString()} 人）</td>
+        </tr>
+        <tr>
+          <th>裝備造價預算</th>
+          <td>${a.budget}</td>
+          <td>${b.budget}</td>
+        </tr>
+        <tr>
+          <th>清圖 / 打王 / 坦度</th>
+          <td>清圖 <strong>${a.ratings.clearSpeed}</strong> • 打王 <strong>${a.ratings.bossing}</strong> • 坦度 <strong>${a.ratings.survivability}</strong></td>
+          <td>清圖 <strong>${b.ratings.clearSpeed}</strong> • 打王 <strong>${b.ratings.bossing}</strong> • 坦度 <strong>${b.ratings.survivability}</strong></td>
+        </tr>
+        <tr>
+          <th>傷害與防禦體系</th>
+          <td>${a.damageType}<br/><span style="color:var(--text-secondary);">${a.defenseLayer}</span></td>
+          <td>${b.damageType}<br/><span style="color:var(--text-secondary);">${b.defenseLayer}</span></td>
+        </tr>
+        <tr>
+          <th>核心主動技能</th>
+          <td><strong>${a.mainSkill.name}</strong><br/><span style="color:var(--text-secondary);">${a.mainSkill.supports.map((s) => s.name.split("（")[0]).join("、")}</span></td>
+          <td><strong>${b.mainSkill.name}</strong><br/><span style="color:var(--text-secondary);">${b.mainSkill.supports.map((s) => s.name.split("（")[0]).join("、")}</span></td>
+        </tr>
+        <tr>
+          <th>代表性核心裝備</th>
+          <td>${a.gear.slice(0, 3).map((g) => `<div>• ${g.slot}：${g.name}</div>`).join("")}</td>
+          <td>${b.gear.slice(0, 3).map((g) => `<div>• ${g.slot}：${g.name}</div>`).join("")}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  compareModal.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+// ==================== 視圖二：昇華、武器與精魂圖表 ====================
+function renderAnalytics() {
+  const ascContainer = document.getElementById("ascendancyChart");
+  const maxAsc = Math.max(...ASCENDANCY_STATS.map((x) => x.pct));
+  ascContainer.innerHTML = ASCENDANCY_STATS.map((item) => {
+    const widthPct = (item.pct / maxAsc) * 100;
+    return `
+      <div class="bar-row clickable" data-base-class="${item.baseClass}" data-asc="${item.name}" title="點擊進入 ${item.baseClass} 專區查看 ${item.name} 流派">
+        <div class="bar-label">
+          <strong>${item.name}</strong>
+          <span>${item.baseClass} • ${item.en}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${widthPct}%; background:${item.color};"></div>
+        </div>
+        <div class="bar-val">${item.pct.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join("");
+
+  // 點擊昇華條直接進入對應的職業專區並選中該昇華
+  ascContainer.querySelectorAll(".bar-row.clickable").forEach((row) => {
+    row.addEventListener("click", () => {
+      switchView("rankings");
+      enterClassZone(row.dataset.baseClass, row.dataset.asc);
+    });
+  });
+
+  // 武器配置 SVG 環形圖
+  const weaponContainer = document.getElementById("weaponDonutContainer");
+  const radius = 72;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+
+  const circles = WEAPON_STATS.map((w) => {
+    const segLen = (w.pct / 100) * circumference;
+    const svg = `
+      <circle
+        cx="95" cy="95" r="${radius}"
+        fill="transparent"
+        stroke="${w.color}"
+        stroke-width="24"
+        stroke-dasharray="${segLen} ${circumference - segLen}"
+        stroke-dashoffset="${-offset}"
+      />
+    `;
+    offset += segLen;
+    return svg;
+  }).join("");
+
+  const legend = WEAPON_STATS.map(
+    (w) => `
+      <div class="legend-item">
+        <div class="legend-left">
+          <span class="legend-dot" style="background:${w.color};"></span>
+          <span>${w.name}</span>
+        </div>
+        <strong class="gold-text">${w.pct.toFixed(1)}%</strong>
+      </div>
+    `
+  ).join("");
+
+  weaponContainer.innerHTML = `
+    <svg class="donut-svg" viewBox="0 0 190 190" aria-label="武器市佔環形圖">
+      <g transform="rotate(-90 95 95)">${circles}</g>
+      <text x="95" y="90" text-anchor="middle" fill="#ece9e1" font-size="14" font-weight="700">1.0 武器</text>
+      <text x="95" y="109" text-anchor="middle" fill="#a8a49c" font-size="11">配置佔比</text>
+    </svg>
+    <div class="donut-legend">${legend}</div>
+  `;
+
+  // 精魂技能排行
+  const spiritContainer = document.getElementById("spiritChart");
+  const maxSpirit = Math.max(...SPIRIT_STATS.map((x) => x.pct));
+  spiritContainer.innerHTML = SPIRIT_STATS.map((item) => {
+    const widthPct = (item.pct / maxSpirit) * 100;
+    return `
+      <div class="bar-row">
+        <div class="bar-label">
+          <strong>${item.name.split("（")[0]}</strong>
+          <span>${item.tag}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${widthPct}%; background:linear-gradient(90deg, #7c4dff, #d4a6ff);"></div>
+        </div>
+        <div class="bar-val">${item.pct.toFixed(1)}%</div>
+      </div>
+    `;
+  }).join("");
+}
+
+// ==================== 視圖三：熱門傳奇與天賦大點 ====================
+function renderUniquesAndKeystones() {
+  const uniquesEl = document.getElementById("uniquesList");
+  uniquesEl.innerHTML = POPULAR_UNIQUES.map(
+    (u) => `
+      <div class="stat-item-card">
+        <div class="stat-item-top">
+          <span class="stat-item-name name-unique">${u.name}</span>
+          <span class="stat-item-slot">${u.slot}</span>
+        </div>
+        <p class="stat-item-desc">${u.desc}</p>
+        <div class="stat-item-bar-row">
+          <span>天梯裝備採納率</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${u.adopt * 3}%; background:linear-gradient(90deg, #a64d16, #f0954d);"></div>
+          </div>
+          <strong class="gold-text">${u.adopt.toFixed(1)}%</strong>
+        </div>
+      </div>
+    `
+  ).join("");
+
+  const keystonesEl = document.getElementById("keystonesList");
+  keystonesEl.innerHTML = POPULAR_KEYSTONES.map(
+    (k) => `
+      <div class="stat-item-card">
+        <div class="stat-item-top">
+          <span class="stat-item-name name-keystone">${k.name}</span>
+          <span class="stat-item-slot">${k.slot}</span>
+        </div>
+        <p class="stat-item-desc">${k.desc}</p>
+        <div class="stat-item-bar-row">
+          <span>天梯天賦採用率</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${k.adopt * 3}%; background:linear-gradient(90deg, #8a6a35, #e8c47d);"></div>
+          </div>
+          <strong class="gold-text">${k.adopt.toFixed(1)}%</strong>
+        </div>
+      </div>
+    `
+  ).join("");
+}
+
+// 啟動應用程式
+init();
