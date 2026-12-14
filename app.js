@@ -498,14 +498,14 @@ function renderBuilds() {
 
             return `
               <tr class="${isSelected ? "selected-compare" : ""}" data-id="${b.id}">
-                <td class="col-rank">
+                <td class="col-rank" data-label="排名">
                   <div class="rank-cell">
                     <span class="rank-num">${displayRank}</span>
                     <span class="tier-badge tier-${b.tier}">${b.tier}</span>
                   </div>
                 </td>
 
-                <td class="col-build">
+                <td class="col-build" data-label="流派">
                   <div class="build-name-main">${b.name}</div>
                   <div class="build-sub-meta">
                     <span class="class-tag">${b.baseClass} • ${b.ascendancy}</span>
@@ -513,7 +513,7 @@ function renderBuilds() {
                   </div>
                 </td>
 
-                <td class="col-skill">
+                <td class="col-skill" data-label="主打技能">
                   <div class="skill-cell-main">
                     <span class="gem-dot dot-${b.mainSkill.gemColor}"></span>
                     <span>${mainSkillShort}</span>
@@ -521,7 +521,8 @@ function renderBuilds() {
                   <div class="skill-cell-sub">搭配：${spiritSkill ? spiritSkill.name.split("（")[0] : "-"}</div>
                 </td>
 
-                <td class="col-metric">
+                <td class="col-metric col-pop" data-label="使用率">
+                  <div class="metric-mobile-label">使用率</div>
                   <div class="metric-val-row">
                     <span class="metric-num gold-text">${b.popularity.toFixed(1)}%</span>
                     <span class="metric-sub">${b.players.toLocaleString()}人</span>
@@ -529,7 +530,8 @@ function renderBuilds() {
                   <div class="metric-bar"><div class="metric-bar-fill fill-pop" style="width:${popBarPct}%"></div></div>
                 </td>
 
-                <td class="col-metric">
+                <td class="col-metric col-clear" data-label="清怪效率">
+                  <div class="metric-mobile-label">清怪效率</div>
                   <div class="metric-val-row">
                     <span class="metric-num ${getScoreTone(b.ratings.clearSpeed)}">${b.ratings.clearSpeed}</span>
                     <span class="metric-sub">/ 100</span>
@@ -537,7 +539,8 @@ function renderBuilds() {
                   <div class="metric-bar"><div class="metric-bar-fill fill-clear" style="width:${b.ratings.clearSpeed}%"></div></div>
                 </td>
 
-                <td class="col-metric">
+                <td class="col-metric col-boss" data-label="打王爆發">
+                  <div class="metric-mobile-label">打王爆發</div>
                   <div class="metric-val-row">
                     <span class="metric-num ${getScoreTone(b.ratings.bossing)}">${b.ratings.bossing}</span>
                     <span class="metric-sub">/ 100</span>
@@ -545,7 +548,8 @@ function renderBuilds() {
                   <div class="metric-bar"><div class="metric-bar-fill fill-boss" style="width:${b.ratings.bossing}%"></div></div>
                 </td>
 
-                <td class="col-metric">
+                <td class="col-metric col-surv" data-label="存活機率">
+                  <div class="metric-mobile-label">存活機率</div>
                   <div class="metric-val-row">
                     <span class="metric-num ${getScoreTone(b.ratings.survivability)}">${b.ratings.survivability}%</span>
                     <span class="metric-sub">生存力</span>
@@ -553,11 +557,11 @@ function renderBuilds() {
                   <div class="metric-bar"><div class="metric-bar-fill fill-surv" style="width:${b.ratings.survivability}%"></div></div>
                 </td>
 
-                <td class="col-budget">
-                  <span class="budget-badge budget-${b.budget}">${b.budget}</span>
+                <td class="col-budget" data-label="造價">
+                  <span class="budget-badge budget-${b.budget}">造價：${b.budget}</span>
                 </td>
 
-                <td class="col-actions">
+                <td class="col-actions" data-label="操作">
                   <div class="row-actions">
                     <button
                       type="button"
@@ -801,6 +805,7 @@ function openCompareModal() {
       <h2 id="compareModalTitle">⚔️ 流派並排對比分析</h2>
       <p>快速比較兩個流派在天梯人氣、四維能力、核心技能與關鍵裝備上的差異。</p>
     </div>
+    <div class="compare-table-wrap">
     <table class="compare-table">
       <thead>
         <tr>
@@ -847,6 +852,7 @@ function openCompareModal() {
         </tr>
       </tbody>
     </table>
+    </div>
   `;
 
   compareModal.hidden = false;
