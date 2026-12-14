@@ -10,6 +10,9 @@ import {
   POPULAR_KEYSTONES,
   BUILDS_DATA
 } from "./data.js";
+import { mountPassiveTreeViewer } from "./tree-viewer.js";
+
+let activeTreeCleanup = null;
 
 // ==================== 應用程式狀態 ====================
 const state = {
@@ -675,7 +678,12 @@ function openBuildModal(buildId) {
 
     <!-- 分頁 2：天賦與昇華 -->
     <div class="modal-tab-panel" id="mtab-passives">
-      <h4 style="margin-bottom:10px; color:var(--gold-light);">昇華試煉推薦點法順序（1 → 4）</h4>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h4 style="color:var(--gold-light);">🌌 遊戲內建議天賦樹配點圖（官方 4,893 節點可互動縮放）</h4>
+      </div>
+      <div id="passiveTreeMount" class="passive-tree-mount"></div>
+
+      <h4 style="margin-top:20px; margin-bottom:10px; color:var(--gold-light);">昇華試煉推薦點法順序（1 → 4）</h4>
       <div class="asc-order">
         ${b.ascendancyOrder
           .map(
@@ -754,6 +762,20 @@ function openBuildModal(buildId) {
     </div>
   `;
 
+  let treeMounted = false;
+  const ensureTreeMounted = async () => {
+    if (treeMounted) return;
+    treeMounted = true;
+    const mountEl = modalContent.querySelector("#passiveTreeMount");
+    if (mountEl) {
+      if (activeTreeCleanup) {
+        activeTreeCleanup();
+        activeTreeCleanup = null;
+      }
+      activeTreeCleanup = await mountPassiveTreeViewer(mountEl, b);
+    }
+  };
+
   const mTabs = modalContent.querySelectorAll(".modal-tab-btn");
   const mPanels = modalContent.querySelectorAll(".modal-tab-panel");
   mTabs.forEach((btn) => {
@@ -761,6 +783,9 @@ function openBuildModal(buildId) {
       const target = btn.dataset.mtab;
       mTabs.forEach((bEl) => bEl.classList.toggle("active", bEl === btn));
       mPanels.forEach((pEl) => pEl.classList.toggle("active", pEl.id === `mtab-${target}`));
+      if (target === "passives") {
+        ensureTreeMounted();
+      }
     });
   });
 
@@ -769,6 +794,10 @@ function openBuildModal(buildId) {
 }
 
 function closeModal(overlay) {
+  if (overlay === buildModal && activeTreeCleanup) {
+    activeTreeCleanup();
+    activeTreeCleanup = null;
+  }
   overlay.hidden = true;
   document.body.style.overflow = "";
 }
