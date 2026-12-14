@@ -323,7 +323,7 @@ function renderClassBanner() {
         <div>
           <div class="step-badge" style="margin-bottom:6px;">STEP 2 • 挑選流派</div>
           <h2>全職業綜合流派排行榜</h2>
-          <p>一次瀏覽瓦爾克拉斯全 10 大職業的 14 套主流終局流派，支援多維度篩選與並排比較。</p>
+          <p>一次瀏覽瓦爾克拉斯全 10 大職業的 ${BUILDS_DATA.length} 套主流終局流派，支援多維度篩選與並排比較。</p>
         </div>
       </div>
       <div class="class-banner-stats">

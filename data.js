@@ -1041,6 +1041,593 @@ export const BUILDS_DATA = [
       "1.0 版本增加圖騰魔力消耗，配裝必須重視魔力回復率與魔力池",
       "需要插圖騰等它出手，清圖爆發感不如直接攻擊型職業"
     ]
+  },
+  {
+    id: "duelist-cyclone-bleed",
+    rank: 15,
+    name: "純旋風斬破甲雙手劍",
+    enName: "Pure Cyclone Armour-Break Duelist",
+    baseClass: "決鬥者",
+    ascendancy: "兵器大師",
+    ascendancyEn: "Master at Arms",
+    tier: "T0",
+    popularity: 4.9,
+    players: 7000,
+    damageType: "純物理 / 破甲斬擊",
+    defenseLayer: "移動中持續吸血 + 高護甲",
+    budget: "低",
+    ratings: { clearSpeed: 94, bossing: 88, survivability: 87 },
+    summary: "最純粹的「右鍵一路轉到底」旋風斬拓荒流派！利用兵器大師攻速與武器範圍加成，全程邊移動邊轉圈破甲吸血，手感極度絲滑。",
+    mainSkill: {
+      name: "旋風斬（Cyclone）",
+      gemColor: "dex",
+      supports: [
+        { name: "殘暴 II（Brutality II）", color: "str", adopt: 91 },
+        { name: "快速攻擊 II（Rapid Attacks II）", color: "dex", adopt: 88 },
+        { name: "範圍擴大（Magnified Effect）", color: "int", adopt: 85 },
+        { name: "破甲（Armour Break）", color: "str", adopt: 79 },
+        { name: "生命偷取（Life Leech）", color: "str", adopt: 72 }
+      ]
+    },
+    secondarySkills: [
+      { name: "鮮血狂怒（Blood Rage）", role: "擊殺補攻速與狂怒球", color: "dex" },
+      { name: "灰燼之捷（Herald of Ash）", role: "物理溢傷連鎖清怪", color: "spirit" },
+      { name: "暗影帷幕（Shroud）", role: "防禦核心", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "武器專精（Weapon Mastery）", desc: "提升雙手劍攻擊速度與旋風斬半徑" },
+      { step: 2, name: "鋼鐵之勢（Iron Momentum）", desc: "持續引導旋風斬不斷疊加更多物理傷害" },
+      { step: 3, name: "無瑕格架（Flawless Parry）", desc: "大幅強化近戰容錯與反擊傷害" },
+      { step: 4, name: "百兵宗師（Grandmaster）", desc: "副手武器切換提供額外對王爆發" }
+    ],
+    keystones: [
+      { name: "堅定決心（Resolute Technique）", adopt: 76, note: "不需煩惱命中與暴擊，開荒最穩" },
+      { name: "巨人之血（Giant's Blood）", adopt: 51, note: "後期單手舉雙手劍配盾提升坦度" }
+    ],
+    gear: [
+      { slot: "武器", name: "高物理攻速雙手劍（稀有）", rarity: "rare", adopt: 96, affixes: ["物理傷害 +160% 以上", "攻擊速度 +22%", "近戰技能等級 +4"] },
+      { slot: "胸甲", name: "高護甲生命板甲（稀有）", rarity: "rare", adopt: 90, affixes: ["護甲 2000+", "最大生命 +140", "精魂 +35"] },
+      { slot: "手套", name: "攻速吸血護手（稀有）", rarity: "rare", adopt: 88, affixes: ["攻擊速度 +14%", "物理偷取生命", "最大生命"] },
+      { slot: "腰帶", name: "獵首 / 重革腰帶", rarity: "unique", adopt: 49, affixes: ["刷圖首選獵首，前期用高血三抗腰帶"] },
+      { slot: "項鍊", name: "近戰等級 +2 物理項鍊", rarity: "rare", adopt: 83, affixes: ["所有近戰技能 +2", "最大生命與力量"] },
+      { slot: "鞋子", name: "35% 移速護甲靴（稀有）", rarity: "rare", adopt: 95, affixes: ["移動速度 30%~35%（直接影響旋風移動速度）", "雙抗性"] }
+    ],
+    pros: [
+      "單鍵移動輸出，刷圖過程幾乎不用停頓，手部負擔極低",
+      "拓荒零門檻，換一把高物傷雙手劍就能輕鬆推上紅圖"
+    ],
+    cons: [
+      "對高機動愛瞬移的頭目需要貼身追擊",
+      "引導期間移動速度受懲罰，鞋子必須優先追求 35% 移速"
+    ]
+  },
+  {
+    id: "duelist-paladin-counter",
+    rank: 16,
+    name: "十字弓遠近雙修騎士",
+    enName: "Crossbow & Parry Knight Duelist",
+    baseClass: "決鬥者",
+    ascendancy: "斷罪驍騎",
+    ascendancyEn: "Knight",
+    tier: "T1",
+    popularity: 3.6,
+    players: 5140,
+    damageType: "物理 / 元素彈藥",
+    defenseLayer: "高護甲 + 格擋減傷 + 決鬥者高機動",
+    budget: "中",
+    ratings: { clearSpeed: 91, bossing: 90, survivability: 90 },
+    summary: "1.0 黑馬流派！結合決鬥者騎士昇華的超高防禦減傷與十字弓爆發彈藥，在遠距離安全火力壓制，近距離也能靠騎士防禦機制穩穩站樁。",
+    mainSkill: {
+      name: "穿甲矢 / 爆裂彈藥（Armour Piercing / Explosive Bolts）",
+      gemColor: "dex",
+      supports: [
+        { name: "殘暴 II（Brutality II）", color: "str", adopt: 86 },
+        { name: "快速裝填（Rapid Reload）", color: "dex", adopt: 89 },
+        { name: "多重投射物（Scattershot）", color: "dex", adopt: 81 },
+        { name: "元素武裝（Elemental Armament）", color: "str", adopt: 76 },
+        { name: "精準射擊（Concentrated Effect）", color: "int", adopt: 68 }
+      ]
+    },
+    secondarySkills: [
+      { name: "高爆榴彈（Explosive Grenade）", role: "破甲後對王大範圍轟炸", color: "str" },
+      { name: "灰燼之捷（Herald of Ash）", role: "強化群體清怪爆發", color: "spirit" },
+      { name: "暗影帷幕（Shroud）", role: "額外防禦保障", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "騎士誓言（Knight's Vow）", desc: "大幅提高護甲與元素減傷覆蓋率" },
+      { step: 2, name: "破陣先鋒（Vanguard Assault）", desc: "移動後下次攻擊獲得高額更多傷害" },
+      { step: 3, name: "鋼鐵壁壘（Iron Bulwark）", desc: "受到重擊時觸發短暫高額減傷護盾" },
+      { step: 4, name: "榮耀裁決（Glorious Verdict）", desc: "對稀有與傳奇敵人附加額外物理穿甲與撲殺" }
+    ],
+    keystones: [
+      { name: "鐵之反射（Iron Reflexes）", adopt: 62, note: "將敏捷閃避全數轉為高額護甲" }
+    ],
+    gear: [
+      { slot: "武器", name: "高物理點傷雙膛十字弓（稀有）", rarity: "rare", adopt: 95, affixes: ["高物理點傷與攻速", "投射物技能等級 +5", "裝填速度"] },
+      { slot: "胸甲", name: "護甲閃避複合胸甲（稀有）", rarity: "rare", adopt: 91, affixes: ["高雙防總和 2200+", "最大生命與精魂"] },
+      { slot: "手套", name: "點傷攻速護手（稀有）", rarity: "rare", adopt: 89, affixes: ["攻擊速度", "物理/火焰點傷", "命中值"] },
+      { slot: "腰帶", name: "智巧（Ingenuity）", rarity: "unique", adopt: 54, affixes: ["放大雙戒指物理點傷與抗性"] },
+      { slot: "項鍊", name: "投射物等級 +2 生命項鍊", rarity: "rare", adopt: 84, affixes: ["所有投射物技能 +2", "精魂與最大生命"] },
+      { slot: "鞋子", name: "35% 移速高護甲靴", rarity: "rare", adopt: 94, affixes: ["移動速度", "最大生命與三抗"] }
+    ],
+    pros: [
+      "比一般遠程職業硬非常多，同時保有十字弓的高清圖速度",
+      "劇情開荒與異界過渡極度順暢，容錯率高"
+    ],
+    cons: [
+      "終局極限秒王傷害略低於專精輸出的戰術家與古靈軍團",
+      "需要同時兼顧力量與敏捷裝備需求"
+    ]
+  },
+  {
+    id: "witch-lich-chaos-dot",
+    rank: 17,
+    name: "靈魂吸取瘟疫混沌巫妖",
+    enName: "Essence Drain & Contagion Chaos Lich",
+    baseClass: "女巫",
+    ascendancy: "巫妖",
+    ascendancyEn: "Lich",
+    tier: "T0",
+    popularity: 4.5,
+    players: 6430,
+    damageType: "混沌持續傷害（Chaos DoT）",
+    defenseLayer: "永恆生命鎖血 + 超高能量護盾",
+    budget: "低",
+    ratings: { clearSpeed: 92, bossing: 87, survivability: 94 },
+    summary: "1.0 公認最強零預算印鈔機！「瘟疫」搭配「靈魂吸取」一鍵連鎖傳染整張地圖，巫妖專屬「永恆生命」更讓護盾未破前血量絕對鎖死不掉。",
+    mainSkill: {
+      name: "靈魂吸取（Essence Drain）",
+      gemColor: "int",
+      supports: [
+        { name: "受控破壞（Controlled Destruction）", color: "int", adopt: 93 },
+        { name: "迅捷折磨（Swift Affliction）", color: "dex", adopt: 90 },
+        { name: "混沌灌注（Chaos Infusion）", color: "int", adopt: 86 },
+        { name: "連鎖（Chain）", color: "dex", adopt: 78 },
+        { name: "凋零增幅（Withered Potency）", color: "int", adopt: 73 }
+      ]
+    },
+    secondarySkills: [
+      { name: "瘟疫（Contagion）", role: "死亡傳染全屏清怪核心", color: "int" },
+      { name: "黑暗雕像圖騰（Dark Effigy）", role: "對王自動疊滿凋零增傷", color: "int" },
+      { name: "絕望光環（Blasphemy + Despair）", role: "精魂常駐降混沌抗", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "永恆生命（Eternal Life）", desc: "擁有能量護盾時生命值無法變動，免疫流血與穿透耗血" },
+      { step: 2, name: "裂魂炸裂（Rupture the Soul）", desc: "被詛咒敵人死亡時有機率引發混沌血爆清屏" },
+      { step: 3, name: "無魂之軀（Soulless Form）", desc: "依最大生命獲得高額基礎魔力回復，徹底免缺魔" },
+      { step: 4, name: "邪惡威能（Unholy Might）", desc: "賦予額外混沌傷害並強化持續傷害倍率" }
+    ],
+    keystones: [
+      { name: "異靈之體（Chaos Inoculation）", adopt: 44, note: "部分高 ES 配置改走純護盾路線" },
+      { name: "狂熱誓言（Zealot's Oath）", adopt: 58, note: "強化能量護盾自動再生效率" }
+    ],
+    gear: [
+      { slot: "武器", name: "混沌法術等級 +4 魔杖（稀有）", rarity: "rare", adopt: 96, affixes: ["所有混沌法術技能 +4~+5", "法術傷害 +90% 以上", "施法速度"] },
+      { slot: "副手", name: "法術等級 +2 高護盾法器", rarity: "rare", adopt: 93, affixes: ["所有法術技能 +2", "能量護盾 350+", "混沌傷害"] },
+      { slot: "胸甲", name: "純高能量護盾法袍（稀有）", rarity: "rare", adopt: 94, affixes: ["能量護盾 800+", "精魂 +40", "全元素抗性"] },
+      { slot: "項鍊", name: "法術等級 +3 護盾項鍊", rarity: "rare", adopt: 90, affixes: ["所有法術技能 +2~+3", "最大能量護盾百分比"] },
+      { slot: "頭盔", name: "純高 ES 頭冠（稀有）", rarity: "rare", adopt: 91, affixes: ["最大能量護盾 420+", "智慧與雙抗"] },
+      { slot: "鞋子", name: "35% 移速高護盾鞋", rarity: "rare", adopt: 95, affixes: ["移動速度", "高能量護盾與抗性"] }
+    ],
+    pros: [
+      "零裝備門檻即可爽刷 T15 地圖，混沌持續傷害不挑地圖詞綴",
+      "永恆生命搭配高能量護盾與黑暗雕像，生存體驗極其舒適"
+    ],
+    cons: [
+      "屬於持續傷害流派，打終局超級頭目需要較長輸出時間",
+      "施放瘟疫 + 靈魂吸取屬於雙鍵連招，需要習慣節奏"
+    ]
+  },
+  {
+    id: "witch-bloodmage-crit",
+    rank: 18,
+    name: "鮮血暴擊電球血法師",
+    enName: "Crit Spark & Blood Remnants Blood Mage",
+    baseClass: "女巫",
+    ascendancy: "血法師",
+    ascendancyEn: "Blood Mage",
+    tier: "T1",
+    popularity: 2.9,
+    players: 4140,
+    damageType: "閃電 / 物理暴擊法術",
+    defenseLayer: "雙倍溢出生命池 + 法術吸血",
+    budget: "高",
+    ratings: { clearSpeed: 90, bossing: 93, survivability: 89 },
+    summary: "少數能將法術基礎暴擊率直接拉到 15% 的 1.0 暴擊黑科技！透過血法師溢出血球把生命上限撐到雙倍，搭配高頻暴擊法術吸血硬剛終局頭目。",
+    mainSkill: {
+      name: "電球 / 骨牢爆發（Spark / Bonestorm）",
+      gemColor: "int",
+      supports: [
+        { name: "暴擊傷害（Critical Damage）", color: "int", adopt: 94 },
+        { name: "秘能節奏（Arcane Tempo）", color: "int", adopt: 88 },
+        { name: "穿透（Pierce）", color: "dex", adopt: 84 },
+        { name: "閃電協調（Lightning Attunement）", color: "int", adopt: 79 },
+        { name: "快速投射（Acceleration）", color: "dex", adopt: 74 }
+      ]
+    },
+    secondarySkills: [
+      { name: "暴擊時施放（Cast on Critical）", role: "高頻觸發冰霜彗星秒王", color: "spirit" },
+      { name: "大法師（Archmage）", role: "大幅拉高法術點傷上限", color: "spirit" },
+      { name: "導電詛咒（Conductivity）", role: "降低頭目閃電抗性", color: "int" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "生命虹吸（Sanguimancy）", desc: "暴擊掉落血球，拾取可將生命溢出至 200% 上限" },
+      { step: 2, name: "鮮血法術吸血（Vitality Siphon）", desc: "所有法術傷害獲得 10% 生命偷取，瞬間滿血" },
+      { step: 3, name: "血色穿刺（Sunder the Flesh）", desc: "所有法術基礎暴擊率固定為 15%，完美破除 1.0 暴擊削弱" },
+      { step: 4, name: "鮮血倒刺（Gore Spike）", desc: "每 40 點最大生命提供額外暴擊傷害加成" }
+    ],
+    keystones: [
+      { name: "心靈昇華（Mind Over Matter）", adopt: 48, note: "高魔力與雙倍血量雙重防禦" }
+    ],
+    gear: [
+      { slot: "武器", name: "全閃電法術 +4 暴傷魔杖", rarity: "rare", adopt: 95, affixes: ["所有閃電法術 +4~+5", "法術暴擊傷害加成", "施法速度"] },
+      { slot: "副手", name: "高生命暴傷法器（Focus）", rarity: "rare", adopt: 90, affixes: ["所有法術技能 +2", "法術暴擊率與最大生命"] },
+      { slot: "胸甲", name: "超高生命護盾胸甲（稀有）", rarity: "rare", adopt: 91, affixes: ["最大生命 +180 以上", "高能量護盾轉化生命", "精魂 +45"] },
+      { slot: "項鍊", name: "法術 +3 暴傷項鍊", rarity: "rare", adopt: 87, affixes: ["所有法術技能 +3", "最大生命與暴擊傷害"] },
+      { slot: "腰帶", name: "智巧（Ingenuity）", rarity: "unique", adopt: 62, affixes: ["放大雙戒指最大生命、魔力與施速"] },
+      { slot: "珠寶", name: "高暴傷與生命上限珠寶", rarity: "rare", adopt: 89, affixes: ["法術暴擊傷害", "最大生命與施法速度"] }
+    ],
+    pros: [
+      "昇華直接給 15% 法術基礎暴擊，輕鬆達成近滿暴擊率",
+      "雙倍溢出生命 + 10% 法術吸血，成型後幾乎打不死"
+    ],
+    cons: [
+      "前兩次昇華過渡期技能耗血壓力較大，建議 65 級後再轉型",
+      "頂級高生命暴傷裝備造價偏高"
+    ]
+  },
+  {
+    id: "sorceress-stormweaver-spark",
+    rank: 19,
+    name: "冰霜新星風暴編織者",
+    enName: "Ice Nova & Archmage Stormweaver",
+    baseClass: "女術者",
+    ascendancy: "風暴編織者",
+    ascendancyEn: "Stormweaver",
+    tier: "T1",
+    popularity: 3.4,
+    players: 4860,
+    damageType: "冰霜 / 閃電大法師",
+    defenseLayer: "超高魔力池 + 心靈昇華 + 全屏凍結",
+    budget: "中",
+    ratings: { clearSpeed: 92, bossing: 89, survivability: 86 },
+    summary: "經典大法師魔力流！透過風暴編織者的「雙重感電」與「全傷害皆可冰緩」，搭配冰霜新星與大法師魔力點傷，全螢幕連鎖爆冰清圖極為暢快。",
+    mainSkill: {
+      name: "冰霜新星 / 霜彈連攜（Ice Nova + Frostbolt）",
+      gemColor: "int",
+      supports: [
+        { name: "秘能節奏（Arcane Tempo）", color: "int", adopt: 92 },
+        { name: "範圍擴大（Magnified Effect）", color: "int", adopt: 89 },
+        { name: "冰霜協調（Cold Attunement）", color: "int", adopt: 85 },
+        { name: "受控破壞（Controlled Destruction）", color: "int", adopt: 81 },
+        { name: "施法迴響（Spell Echo）", color: "int", adopt: 76 }
+      ]
+    },
+    secondarySkills: [
+      { name: "大法師（Archmage）", role: "依最大魔力附加巨額雷傷", color: "spirit" },
+      { name: "元素異常時施放（Cast on Elemental Ailment）", role: "凍結自動觸發彗星", color: "spirit" },
+      { name: "寒霜爆（Frost Bomb）", role: "施加高額冰霜曝曬", color: "int" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "恆常風暴（Constant Gale）", desc: "永久常駐秘能波動，大幅強化施法速度與魔力回復" },
+      { step: 2, name: "風暴之力（Force of Will）", desc: "每 15 點最大魔力強化秘能波動效果" },
+      { step: 3, name: "雙重感電（Strike Twice）", desc: "允許對頭目施加兩層感電，傷害倍增" },
+      { step: 4, name: "寒冰塑形（Shaper of Winter）", desc: "所有傷害皆可冰緩敵人，大幅提升控場安全" }
+    ],
+    keystones: [
+      { name: "心靈昇華（Mind Over Matter）", adopt: 84, note: "5000+ 魔力直接當作超大防禦血條" },
+      { name: "異能魔力（Eldritch Battery）", adopt: 63, note: "將裝備能量護盾全部轉為最大魔力，拉滿大法師傷害" }
+    ],
+    gear: [
+      { slot: "武器", name: "高魔力全法術 +4 魔杖（稀有）", rarity: "rare", adopt: 96, affixes: ["所有冰霜/全法術 +4", "最大魔力 +150", "施法速度"] },
+      { slot: "副手", name: "高護盾魔力法器（Focus）", rarity: "rare", adopt: 92, affixes: ["最大能量護盾 380+（轉魔力）", "所有法術 +2"] },
+      { slot: "胸甲", name: "純高護盾高魔力法袍", rarity: "rare", adopt: 90, affixes: ["能量護盾 750+", "最大魔力 +140", "精魂 +40"] },
+      { slot: "項鍊", name: "全法術 +3 魔力項鍊", rarity: "rare", adopt: 88, affixes: ["所有法術技能 +3", "最大魔力與魔力回復率"] },
+      { slot: "戒指", name: "雙高魔力施速戒（稀有）", rarity: "rare", adopt: 94, affixes: ["最大魔力 +160", "魔力回復率 +40%"] },
+      { slot: "腰帶", name: "智巧（Ingenuity）", rarity: "unique", adopt: 67, affixes: ["放大雙戒指的巨額魔力與魔回"] }
+    ],
+    pros: [
+      "魔力同時提供輸出（大法師）與坦度（心靈昇華），成長方向單純明確",
+      "全螢幕冰緩與凍結控場，刷圖體驗非常安穩"
+    ],
+    cons: [
+      "1.0 版本大法師魔耗略高，必須隨時注意魔力回復率",
+      "極限高魔力裝備與智巧腰帶價格偏中上"
+    ]
+  },
+  {
+    id: "sorceress-chronomancer-comet",
+    rank: 20,
+    name: "時間停滯冰霜彗星時空法師",
+    enName: "Time Freeze & Comet Chronomancer",
+    baseClass: "女術者",
+    ascendancy: "時空法師",
+    ascendancyEn: "Chronomancer",
+    tier: "T1",
+    popularity: 2.4,
+    players: 3430,
+    damageType: "冰霜核爆法術",
+    defenseLayer: "時間回溯瞬滿血魔 + 頭目時間凍結",
+    budget: "中",
+    ratings: { clearSpeed: 86, bossing: 94, survivability: 91 },
+    summary: "最狂的控場核彈流！時空法師專屬「時間凍結」能把終局頭目原地定格數秒，趁機連砸多發「冰霜彗星」與冷卻重置直接秒殺，失誤還能按時間回溯滿血重生。",
+    mainSkill: {
+      name: "冰霜彗星（Comet）",
+      gemColor: "int",
+      supports: [
+        { name: "冰霜協調（Cold Attunement）", color: "int", adopt: 93 },
+        { name: "受控破壞（Controlled Destruction）", color: "int", adopt: 89 },
+        { name: "施法迴響（Spell Echo）", color: "int", adopt: 84 },
+        { name: "精準施法（Considered Casting）", color: "int", adopt: 80 },
+        { name: "冰霜穿透（Cold Penetration）", color: "int", adopt: 75 }
+      ]
+    },
+    secondarySkills: [
+      { name: "時間凍結（Time Freeze）", role: "昇華神技：定格全場頭目", color: "int" },
+      { name: "冰霜新星（Ice Nova）", role: "日常快速清怪", color: "int" },
+      { name: "元素異常時施放（Cast on Elemental Ailment）", role: "自動補發彗星", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "時間痕跡（Footprints in the Sand）", desc: "啟動時間回溯，立刻回到 4 秒前滿血滿魔狀態" },
+      { step: 2, name: "時間凍結（Time Freeze）", desc: "釋放時間靜止波，強制凍結範圍內所有敵人含頭目" },
+      { step: 3, name: "冷卻重置（Now and Again）", desc: "技能有機率不消耗冷卻時間，連續狂砸核爆技" },
+      { step: 4, name: "時光裂縫（Apex of the Moment）", desc: "周圍敵人常駐大幅緩速，走位極度從容" }
+    ],
+    keystones: [
+      { name: "心靈昇華（Mind Over Matter）", adopt: 64, note: "搭配時間回溯成為最強防猝死組合" },
+      { name: "異靈之體（Chaos Inoculation）", adopt: 51, note: "後期純護盾配置" }
+    ],
+    gear: [
+      { slot: "武器", name: "冰霜法術 +4 施速魔杖", rarity: "rare", adopt: 95, affixes: ["所有冰霜法術 +4~+5", "施法速度 +24%", "法術傷害"] },
+      { slot: "胸甲", name: "時光裂片（Temporalis）或純 ES 袍", rarity: "unique", adopt: 58, affixes: ["大幅壓低時間凍結與瞬移冷卻，與時空法師天作之合"] },
+      { slot: "副手", name: "法術 +2 高護盾法器", rarity: "rare", adopt: 91, affixes: ["所有法術 +2", "最大能量護盾 350+"] },
+      { slot: "項鍊", name: "冷卻回復 +3 法術項鍊", rarity: "rare", adopt: 86, affixes: ["所有法術 +2~+3", "技能冷卻回復速度"] },
+      { slot: "手套", name: "高護盾施速手套", rarity: "rare", adopt: 84, affixes: ["施法速度", "最大能量護盾與抗性"] },
+      { slot: "鞋子", name: "35% 移速護盾靴", rarity: "rare", adopt: 94, affixes: ["移動速度", "抗性與護盾"] }
+    ],
+    pros: [
+      "頭目戰體驗全遊戲最爽，時間凍結期間可以無壓力灌滿傷害",
+      "時間回溯提供極高容錯率，吃到大招一鍵滿血滿魔"
+    ],
+    cons: [
+      "冰霜彗星本身詠唱時間較長，需堆疊一定施法速度手感才會順",
+      "日常刷圖速度略慢於瓦拉什塔與風暴編織者"
+    ]
+  },
+  {
+    id: "warrior-warbringer-totem",
+    rank: 21,
+    name: "先祖戰士圖騰破甲戰爭使者",
+    enName: "Ancestral Warrior Totem & Warcry Warbringer",
+    baseClass: "戰士",
+    ascendancy: "戰爭使者",
+    ascendancyEn: "Warbringer",
+    tier: "T0",
+    popularity: 3.5,
+    players: 5000,
+    damageType: "物理 / 負護甲破防",
+    defenseLayer: "全方向 75% 滿格擋 + 圖騰吸怪",
+    budget: "低",
+    ratings: { clearSpeed: 86, bossing: 92, survivability: 96 },
+    summary: "超硬核懶人開荒神流派！戰爭使者能將敵人護甲擊破至負數，搭配「先祖戰士圖騰」自動狂砸地震與「海龜護符」無條件格擋所有頭目大招，硬到不可思議。",
+    mainSkill: {
+      name: "先祖戰士圖騰（Ancestral Warrior Totem）",
+      gemColor: "str",
+      supports: [
+        { name: "殘暴 II（Brutality II）", color: "str", adopt: 93 },
+        { name: "過度充能（Overabundance）", color: "str", adopt: 88 },
+        { name: "快速攻擊 II（Rapid Attacks II）", color: "dex", adopt: 84 },
+        { name: "破甲（Armour Break）", color: "str", adopt: 82 },
+        { name: "範圍擴大（Magnified Effect）", color: "int", adopt: 75 }
+      ]
+    },
+    secondarySkills: [
+      { name: "震地戰吼（Seismic Cry）", role: "無冷卻戰吼引爆屍體清圖", color: "str" },
+      { name: "衝擊波圖騰（Shockwave Totem）", role: "副圖騰雙重轟炸", color: "str" },
+      { name: "灰燼之捷（Herald of Ash）", role: "強化清怪速度", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "鍛鐵破甲（Anvil's Weight）", desc: "擊中直接破壞敵人護甲，配合圖騰極速破防" },
+      { step: 2, name: "內爆衝擊（Imploding Impacts）", desc: "允許將敵人護甲降至負值，物理傷害倍增" },
+      { step: 3, name: "海龜護符（Turtle Charm）", desc: "可格擋來自所有方向的擊中（包含頭目範圍大招）" },
+      { step: 4, name: "先祖呼喚（Answered Call）", desc: "召喚圖騰時額外喚出先祖之靈協同作戰" }
+    ],
+    keystones: [
+      { name: "先祖魂約（Ancestral Bond）", adopt: 86, note: "增加圖騰上限，雙倍火力" },
+      { name: "巨人之血（Giant's Blood）", adopt: 74, note: "單手拿 +7 近戰等級雙手錘配高格擋塔盾" }
+    ],
+    gear: [
+      { slot: "武器", name: "近戰技能 +7 雙手錘（稀有）", rarity: "rare", adopt: 97, affixes: ["所有近戰技能等級 +6~+7（圖騰只看技能等級）", "降低屬性需求"] },
+      { slot: "副手", name: "高格擋率塔盾（稀有）", rarity: "rare", adopt: 95, affixes: ["格擋率 +45% 以上（配合海龜護符撐滿 75%）", "最大生命與護甲"] },
+      { slot: "胸甲", name: "高護甲生命板甲（稀有）", rarity: "rare", adopt: 92, affixes: ["護甲 2200+", "最大生命 +160", "全抗性"] },
+      { slot: "項鍊", name: "近戰等級 +3 魔回項鍊", rarity: "rare", adopt: 91, affixes: ["所有近戰技能 +3", "魔力回復與最大生命"] },
+      { slot: "手套", name: "近戰等級 +2 生命護手", rarity: "rare", adopt: 89, affixes: ["所有近戰技能 +2", "力量與雙抗"] },
+      { slot: "鞋子", name: "30%+ 移速護甲靴", rarity: "rare", adopt: 93, affixes: ["移動速度", "最大生命與抗性"] }
+    ],
+    pros: [
+      "圖騰輸出只吃武器「+近戰技能等級」，不需昂貴高物理 DPS 武器，造價極省",
+      "海龜護符滿格擋 + 高護甲，堪稱專家模式（HC）最安心坦克"
+    ],
+    cons: [
+      "插圖騰與等圖騰出招有短暫延遲，節奏偏沉穩",
+      "高階圖騰魔耗高，需留意魔力回復或血魔法配置"
+    ]
+  },
+  {
+    id: "warrior-kitava-molten",
+    rank: 22,
+    name: "鍛造火甲熔岩打擊工匠",
+    enName: "Forged Armour & Molten Strike Smith of Kitava",
+    baseClass: "戰士",
+    ascendancy: "奇塔弗工匠",
+    ascendancyEn: "Smith of Kitava",
+    tier: "T1",
+    popularity: 2.8,
+    players: 4000,
+    damageType: "火焰 / 近戰投射物",
+    defenseLayer: "90% 全元素抗性 + 專屬鍛造胸甲",
+    budget: "低",
+    ratings: { clearSpeed: 88, bossing: 90, survivability: 96 },
+    summary: "新手與拓荒最省心昇華！奇塔弗工匠可直接穿普通白色胸甲並透過昇華天賦免費「鍛造」出 90% 全元素抗性、超高生命回復與火焰轉傷，開荒完全不用煩惱抗性裝。",
+    mainSkill: {
+      name: "熔岩爆破 / 烈焰重擊（Molten Blast / Volcanic Fissure）",
+      gemColor: "str",
+      supports: [
+        { name: "火焰注入（Fire Infusion）", color: "str", adopt: 92 },
+        { name: "元素武裝（Elemental Armament）", color: "str", adopt: 87 },
+        { name: "快速攻擊 II（Rapid Attacks II）", color: "dex", adopt: 84 },
+        { name: "火焰穿透（Fire Penetration）", color: "str", adopt: 80 },
+        { name: "多重投射物（Scattershot）", color: "dex", adopt: 74 }
+      ]
+    },
+    secondarySkills: [
+      { name: "煉獄戰吼（Infernal Cry）", role: "強化火焰爆發與清怪", color: "str" },
+      { name: "灰燼之捷（Herald of Ash）", role: "火焰連鎖爆炸", color: "spirit" },
+      { name: "鍛造之刃（Manifest Weapon）", role: "昇華召喚武器協同作戰", color: "str" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "鐵砧鍛造（Smith's Masterwork）", desc: "穿戴普通白板胸甲即可自選多條頂級傳奇級防禦詞綴" },
+      { step: 2, name: "熔爐淬鍊（Coal Stoker）", desc: "火焰抗性同時套用至冰霜與閃電抗性，輕鬆滿三抗" },
+      { step: 3, name: "火神護體（Forged in Flame）", desc: "最大火焰抗性上限同步套用至冰閃抗，輕鬆 90% 全抗" },
+      { step: 4, name: "奇塔弗之怒（Kitava's Might）", desc: "攻擊附帶額外火焰爆發與點燃穿透" }
+    ],
+    keystones: [
+      { name: "堅定決心（Resolute Technique）", adopt: 72, note: "穩定命中，專注撐高火焰基傷" },
+      { name: "火之化身（Avatar of Fire）", adopt: 58, note: "將大量物理傷害轉為純火焰傷害吃滿火焰穿透" }
+    ],
+    gear: [
+      { slot: "胸甲", name: "高底材白板重型板甲（普通）", rarity: "rare", adopt: 98, affixes: ["工匠專屬：穿白板甲免費享昇華鍛造的頂級全抗與回血詞綴"] },
+      { slot: "武器", name: "高物理火焰單手/雙手錘", rarity: "rare", adopt: 94, affixes: ["高物理與火焰點傷", "攻擊速度 +20%", "近戰技能等級 +4"] },
+      { slot: "副手", name: "高火抗格擋盾（稀有）", rarity: "rare", adopt: 88, affixes: ["最大火焰抗性 +3%", "格擋率與最大生命"] },
+      { slot: "項鍊", name: "火焰/近戰等級 +2 項鍊", rarity: "rare", adopt: 85, affixes: ["所有近戰技能 +2", "最大火焰抗性與生命"] },
+      { slot: "手套", name: "攻速火傷護手（稀有）", rarity: "rare", adopt: 87, affixes: ["攻擊速度", "附加火焰攻擊傷害", "最大生命"] },
+      { slot: "腰帶", name: "高血高火抗重革腰帶", rarity: "rare", adopt: 90, affixes: ["火焰抗性 +45%（等於全三抗 +45%）", "最大生命 +150"] }
+    ],
+    pros: [
+      "只要堆火抗就自動滿三抗與 90% 最大全抗，配裝難度全遊戲最低",
+      "白板胸甲即可畢業，省下大量購買頂級胸甲的通貨"
+    ],
+    cons: [
+      "後期極限傷害天花板略低於極致輸出型近戰昇華",
+      "偏向火傷體系，遇高火抗頭目需靠詛咒與穿透處理"
+    ]
+  },
+  {
+    id: "huntress-amazon-spear",
+    rank: 23,
+    name: "極致暴擊閃電矛亞馬遜",
+    enName: "Overcap Accuracy Crit Lightning Spear Amazon",
+    baseClass: "女獵人",
+    ascendancy: "亞馬遜",
+    ascendancyEn: "Amazon",
+    tier: "T0",
+    popularity: 4.1,
+    players: 5860,
+    damageType: "閃電 / 超額命中轉暴擊",
+    defenseLayer: "高閃避 + 能量護盾 + 藥劑瞬吸",
+    budget: "中",
+    ratings: { clearSpeed: 98, bossing: 93, survivability: 82 },
+    summary: "1.0 暴擊系統改版的最大贏家！亞馬遜能把「超額命中率」直接轉化成巨額基礎暴擊率，配合「閃電矛」全螢幕分裂清怪與狂暴球核爆，刷圖與秒王雙冠級表現。",
+    mainSkill: {
+      name: "閃電矛（Lightning Spear）",
+      gemColor: "dex",
+      supports: [
+        { name: "電壓（Volt）", color: "int", adopt: 94 },
+        { name: "閃電協調（Lightning Attunement）", color: "int", adopt: 91 },
+        { name: "暴擊傷害（Critical Damage）", color: "int", adopt: 88 },
+        { name: "精準打擊（Precision）", color: "dex", adopt: 83 },
+        { name: "元素武裝（Elemental Armament）", color: "str", adopt: 79 }
+      ]
+    },
+    secondarySkills: [
+      { name: "風暴長矛（Storm Lance）", role: "對王高頻觸發感電與暴擊爆發", color: "dex" },
+      { name: "冰霜之捷（Herald of Ice）", role: "滿暴擊穩定碎冰全屏連鎖", color: "spirit" },
+      { name: "戰鬥狂熱（Combat Frenzy）", role: "自動產出狂暴球強化閃電矛", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "暴擊打擊（Critical Strike）", desc: "超過 100% 的超額命中率直接轉化為基礎暴擊率（1.0 神技）" },
+      { step: 2, name: "貫穿弱點（Penetrate）", desc: "武器命中值按比例附加額外物理點傷" },
+      { step: 3, name: "元素灌注（Elemental Infusion）", desc: "消耗狂暴球時讓投射物附帶巨額額外閃電爆炸" },
+      { step: 4, name: "神秘收割（Mystic Harvest）", desc: "元素攻擊傷害也能觸發生命偷取，大幅提升續戰" }
+    ],
+    keystones: [
+      { name: "靈巧步伐（Acrobatics）", adopt: 64, note: "配合高閃避拉開遠程優勢" }
+    ],
+    gear: [
+      { slot: "武器", name: "高命中高攻速長矛（稀有）", rarity: "rare", adopt: 97, affixes: ["高命中值 +500 以上（同步轉暴擊與點傷）", "高閃電點傷", "攻擊速度"] },
+      { slot: "副手", name: "神聖圓盾 / 精魂法器", rarity: "rare", adopt: 89, affixes: ["高能量護盾或閃避", "命中值與暴擊傷害"] },
+      { slot: "胸甲", name: "閃避能量護盾複合衣", rarity: "rare", adopt: 91, affixes: ["閃避 1200+ / 護盾 450+", "精魂 +40"] },
+      { slot: "手套", name: "高命中點傷攻速手套", rarity: "rare", adopt: 93, affixes: ["命中值 +400", "攻擊速度 +14%", "附加冰/電點傷"] },
+      { slot: "戒指", name: "雙高命中點傷戒（稀有）", rarity: "rare", adopt: 95, affixes: ["高命中值與元素攻擊點傷", "抗性"] },
+      { slot: "腰帶", name: "獵首 / 智巧", rarity: "unique", adopt: 61, affixes: ["獵首刷圖極限提速，智巧放大雙命中戒指"] }
+    ],
+    pros: [
+      "堆便宜的「命中詞綴」就能輕鬆達成近 100% 暴擊率，完美繞過 1.0 暴擊裝備天價門檻",
+      "一發強化閃電矛直接清空整畫面怪物，刷圖體驗極度爽快"
+    ],
+    cons: [
+      "需要維持狂暴球循環以發揮最高元素灌注爆發",
+      "偏重輸出與閃避，失誤硬吃頭目大招較容易危險"
+    ]
+  },
+  {
+    id: "druid-shaman-bear",
+    rank: 24,
+    name: "熊靈變身地震踐踏薩滿",
+    enName: "Werebear Shapeshift & Rampage Shaman Druid",
+    baseClass: "德魯伊",
+    ascendancy: "薩滿",
+    ascendancyEn: "Shaman",
+    tier: "T0",
+    popularity: 3.1,
+    players: 4430,
+    damageType: "物理 / 怒氣地震猛擊",
+    defenseLayer: "熊形態超高血量護甲 + 怒氣減傷",
+    budget: "低",
+    ratings: { clearSpeed: 89, bossing: 92, survivability: 95 },
+    summary: "1.0 大幅加強的人氣變身流派！化身為巨熊形態一路橫衝直撞「狂暴踐踏」清怪，滿怒氣後接續「地震猛擊」瞬間砸碎頭目血條，又坦又暴力。",
+    mainSkill: {
+      name: "狂暴踐踏 / 熊掌猛擊（Rampage / Maul）",
+      gemColor: "str",
+      supports: [
+        { name: "殘暴 II（Brutality II）", color: "str", adopt: 92 },
+        { name: "怒氣湧動（Rage）", color: "str", adopt: 90 },
+        { name: "餘震（Aftershock）", color: "str", adopt: 86 },
+        { name: "範圍擴大（Magnified Effect）", color: "int", adopt: 81 },
+        { name: "快速攻擊 II（Rapid Attacks II）", color: "dex", adopt: 77 }
+      ]
+    },
+    secondarySkills: [
+      { name: "大地裂震（Furious Slam）", role: "消耗滿怒氣打出全屏地裂爆發", color: "str" },
+      { name: "咆哮震懾（Ferocious Roar）", role: "瞬間補滿怒氣並增傷", color: "str" },
+      { name: "灰燼之捷（Herald of Ash）", role: "強化群怪清理速度", color: "spirit" }
+    ],
+    ascendancyOrder: [
+      { step: 1, name: "野性呼喚（Feral Fury）", desc: "變身熊形態獲得巨額怒氣上限與額外護甲" },
+      { step: 2, name: "大地之怒（Earth's Wrath）", desc: "消耗怒氣施放猛擊時必定觸發額外範圍餘震" },
+      { step: 3, name: "自然狂潮（Primal Surge）", desc: "熊形態移動速度與暈眩抗性大幅提升" },
+      { step: 4, name: "薩滿圖騰共鳴（Totemic Harmony）", desc: "怒氣全滿時賦予高額元素減傷與生命再生" }
+    ],
+    keystones: [
+      { name: "堅定決心（Resolute Technique）", adopt: 78, note: "穩定必中，開荒一路橫推" },
+      { name: "烈士意志（Unwavering Stance）", adopt: 49, note: "確保狂暴衝撞過程完全不被暈眩打斷" }
+    ],
+    gear: [
+      { slot: "武器", name: "高物理大傷雙手杖 / 雙手錘", rarity: "rare", adopt: 96, affixes: ["高物理傷害 +170%", "近戰技能等級 +5", "攻擊速度"] },
+      { slot: "胸甲", name: "高護甲生命板甲（稀有）", rarity: "rare", adopt: 93, affixes: ["護甲 2200+", "最大生命 +160", "精魂 +35"] },
+      { slot: "手套", name: "物理點傷攻速護手", rarity: "rare", adopt: 90, affixes: ["攻擊速度", "物理點傷", "近戰技能等級 +2"] },
+      { slot: "項鍊", name: "近戰等級 +2 生命項鍊", rarity: "rare", adopt: 87, affixes: ["所有近戰技能 +2~+3", "最大生命與力量"] },
+      { slot: "腰帶", name: "高血三抗重革腰帶", rarity: "rare", adopt: 89, affixes: ["力量 +50", "最大生命 +150", "全抗性"] },
+      { slot: "鞋子", name: "35% 移速生命護甲靴", rarity: "rare", adopt: 95, affixes: ["移動速度", "最大生命與雙抗"] }
+    ],
+    pros: [
+      "1.0 數值大幅強化，熊形態坦度與打擊感雙雙拉滿，劇情與紅圖一路輾壓",
+      "幾乎零昂貴綁定傳奇，極適合新手作為第一隻開荒角色"
+    ],
+    cons: [
+      "變身形態無法使用部分常規法術，需習慣野獸技能循環",
+      "純近戰體系對極端遠程拉打頭目需要抓好踐踏切入時機"
+    ]
   }
 ];
 
@@ -1132,5 +1719,65 @@ export const BUILD_VIDEOS = {
     url: "https://www.youtube.com/watch?v=EZ46yGnARew",
     title: "Path of Exile 2 Plant Daddy Oracle Druid Build Guide",
     channel: "Raxxanterax"
+  },
+  "duelist-cyclone-bleed": {
+    id: "LL9x5SGiI28",
+    url: "https://www.youtube.com/watch?v=LL9x5SGiI28",
+    title: "[PoE 2] My 1.0 STARTER! - Cyclone Master at Arms Duelist Build",
+    channel: "ronarray"
+  },
+  "duelist-paladin-counter": {
+    id: "O_5p8JY0WKo",
+    url: "https://www.youtube.com/watch?v=O_5p8JY0WKo",
+    title: "S-TIER CROSSBOW Duelist Build! League Starter Guide | PoE 2 1.0",
+    channel: "Mordarim"
+  },
+  "witch-lich-chaos-dot": {
+    id: "vnK49-TUHUg",
+    url: "https://www.youtube.com/watch?v=vnK49-TUHUg",
+    title: "THE MOST OP ESSENCE DRAIN WITCH BUILD | PoE 2 Chaos Lich",
+    channel: "KaidGames2"
+  },
+  "witch-bloodmage-crit": {
+    id: "Strdx6gmyiQ",
+    url: "https://www.youtube.com/watch?v=Strdx6gmyiQ",
+    title: "Spark Blood Mage Build Showcase | Path of Exile 2",
+    channel: "DrummerBoy"
+  },
+  "sorceress-stormweaver-spark": {
+    id: "i2igEmSzvVM",
+    url: "https://www.youtube.com/watch?v=i2igEmSzvVM",
+    title: "POE 2 Stormweaver Ice Nova Build 1.0 Update | Sorceress Guide",
+    channel: "Byankuu & Rynze"
+  },
+  "sorceress-chronomancer-comet": {
+    id: "evKWTr7Ky9o",
+    url: "https://www.youtube.com/watch?v=evKWTr7Ky9o",
+    title: "[POE 1.0] Comfy League Start - Ice Nova & Comet Chronomancer",
+    channel: "Phalanx"
+  },
+  "warrior-warbringer-totem": {
+    id: "hRsCzcJoxtA",
+    url: "https://www.youtube.com/watch?v=hRsCzcJoxtA",
+    title: "Ancestral Warrior Totem Warbringer 1.0 Leaguestarter | PoE 2",
+    channel: "Elegacy9"
+  },
+  "warrior-kitava-molten": {
+    id: "99xFJ3PUo2c",
+    url: "https://www.youtube.com/watch?v=99xFJ3PUo2c",
+    title: "Smith of Kitava Warrior Build Guide — Makes Campaign Easy | PoE 2",
+    channel: "Lenek"
+  },
+  "huntress-amazon-spear": {
+    id: "tvTnTHMBb9E",
+    url: "https://www.youtube.com/watch?v=tvTnTHMBb9E",
+    title: "Lightning Spear Amazon - League Start Guide - POE2 1.0",
+    channel: "Crouching_Tuna"
+  },
+  "druid-shaman-bear": {
+    id: "DFf4ffwOILY",
+    url: "https://www.youtube.com/watch?v=DFf4ffwOILY",
+    title: "[PoE 2] 1.0 BUFFED! - BEAR Druid Starter Build + Shaman Leveling",
+    channel: "ronarray"
   }
 };

@@ -78,7 +78,17 @@ export function getBuildIconKey(buildId) {
     "titan-heavy-slam": "mace",
     "spirit-walker-lightning-spear": "spear",
     "pathfinder-poison-conc": "poison",
-    "oracle-entangle-totem": "totem"
+    "oracle-entangle-totem": "totem",
+    "duelist-cyclone-bleed": "twohand",
+    "duelist-paladin-counter": "crossbow",
+    "witch-lich-chaos-dot": "chaos",
+    "witch-bloodmage-crit": "crit",
+    "sorceress-stormweaver-spark": "cold",
+    "sorceress-chronomancer-comet": "spell",
+    "warrior-warbringer-totem": "totem",
+    "warrior-kitava-molten": "fire",
+    "huntress-amazon-spear": "spear",
+    "druid-shaman-bear": "slam"
   };
   return map[buildId] || "sword";
 }
