@@ -3165,3 +3165,191 @@ body {
     font-size: 0.84rem;
   }
 }
+
+
+/* ==========================================================================
+   POE2 遊戲內「八角切角鍛金銘牌 / 哥德橫幅 / 石刻金屬分頁」按鈕全面重塑
+   ========================================================================== */
+
+/* 1. 頂部版本徽章 & STEP 步驟銘牌：改為 POE2 哥德雙尖角橫幅銘牌（Ribbon Plaque） */
+.brand-badge,
+.step-badge {
+  position: relative;
+  border: none;
+  border-radius: 0;
+  padding: 7px 24px;
+  color: #f8e2ae;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 152, 0.22) 0%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.65) 100%),
+    linear-gradient(90deg, #2b0a09 0%, #5e1614 22%, #741c19 50%, #5e1614 78%, #2b0a09 100%);
+  clip-path: polygon(11px 0%, calc(100% - 11px) 0%, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0% 50%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 225, 156, 0.55),
+    inset 0 -1px 0 rgba(196, 146, 72, 0.5);
+  filter: drop-shadow(0 0 1px #c89b54) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.95);
+}
+
+.brand-badge::before,
+.brand-badge::after,
+.step-badge::before,
+.step-badge::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: linear-gradient(135deg, #fff0c2 0%, #c89548 55%, #6b491c 100%);
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 5px rgba(240, 207, 136, 0.75);
+}
+
+.brand-badge::before,
+.step-badge::before {
+  left: 9px;
+}
+
+.brand-badge::after,
+.step-badge::after {
+  right: 9px;
+}
+
+/* 2. 主導覽分頁：改為 POE2 遊戲內石刻切角鍛鐵分頁（Beveled Gothic Tabs） */
+.nav-tabs {
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.nav-tab {
+  position: relative;
+  padding: 11px 22px 12px;
+  border: none;
+  border-bottom: none;
+  color: #a99b84;
+  background:
+    linear-gradient(180deg, rgba(255, 226, 168, 0.08) 0%, transparent 25%),
+    linear-gradient(180deg, #211a14 0%, #130f0c 100%);
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 100%, 0% 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(206, 162, 92, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.75);
+  filter: drop-shadow(0 -1px 0 rgba(120, 90, 48, 0.55));
+  transition: all 0.2s ease;
+}
+
+.nav-tab:hover {
+  color: #f2d99d;
+  background:
+    linear-gradient(180deg, rgba(255, 226, 168, 0.16) 0%, transparent 30%),
+    linear-gradient(180deg, #2d231a 0%, #18120d 100%);
+  filter: drop-shadow(0 -1px 0 rgba(206, 162, 92, 0.75));
+}
+
+.nav-tab.active {
+  color: #fff0c4;
+  background:
+    radial-gradient(ellipse 80% 100% at 50% 0%, rgba(235, 168, 72, 0.26), transparent 70%),
+    linear-gradient(180deg, #6d1b18 0%, #3d0f0d 55%, #1e0a09 100%);
+  border-bottom: none;
+  box-shadow:
+    inset 0 2px 0 #f2cd7e,
+    inset 0 -2px 0 rgba(242, 205, 126, 0.65),
+    inset 0 0 18px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(0 0 1px #e8be6c) drop-shadow(0 -2px 8px rgba(214, 155, 70, 0.28));
+}
+
+.nav-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffe49e, transparent);
+}
+
+/* 3. 所有主要操作按鈕：POE2 八角斜切鍛金立體按鈕（Chamfered Forged Buttons） */
+.btn-outline-gold,
+.btn-back-hub,
+.btn-gold-sm,
+.tree-btn,
+.yt-row-btn {
+  position: relative;
+  border: none;
+  border-radius: 0;
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0% calc(100% - 8px), 0% 8px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 226, 160, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.78),
+    inset 0 0 14px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(0 0 1px #c89b54) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+  transition: transform 0.14s ease, filter 0.2s ease, background 0.2s ease;
+}
+
+.btn-outline-gold {
+  padding: 11px 22px;
+}
+
+.btn-back-hub {
+  padding: 9px 18px;
+}
+
+.btn-gold-sm:not(:disabled):hover,
+.btn-outline-gold:hover,
+.btn-back-hub:hover,
+.tree-btn:hover,
+.yt-row-btn:hover {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 0 1px #f6d78e) drop-shadow(0 0 10px rgba(224, 168, 76, 0.35)) drop-shadow(0 5px 12px rgba(0, 0, 0, 0.85));
+}
+
+.btn-gold-sm:not(:disabled):active,
+.btn-outline-gold:active,
+.btn-back-hub:active,
+.tree-btn:active,
+.yt-row-btn:active {
+  transform: translateY(1px);
+}
+
+/* 4. 職業快選與昇華篩選銘牌：改為精巧八角暗鐵切角銘牌 */
+.quick-class-btn,
+.asc-pill-btn {
+  border: none;
+  border-radius: 0;
+  padding: 7px 14px;
+  clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px);
+  box-shadow:
+    inset 0 1px 0 rgba(220, 180, 112, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85);
+  filter: drop-shadow(0 0 1px rgba(140, 106, 54, 0.7)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+}
+
+.quick-class-btn.active,
+.asc-pill-btn.active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 228, 164, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.85);
+  filter: drop-shadow(0 0 1px #f0cf88) drop-shadow(0 0 8px rgba(214, 155, 70, 0.28));
+}
+
+/* Modal 內部分頁同步升級為石刻切角分頁 */
+.modal-tabs {
+  gap: 6px;
+  border-bottom: 1px solid #6b502a;
+}
+
+.modal-tab-btn {
+  padding: 9px 16px;
+  border-bottom: none;
+  background: linear-gradient(180deg, #1f1913 0%, #120e0b 100%);
+  clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+  color: #a69882;
+  font-family: "Noto Serif TC", serif;
+}
+
+.modal-tab-btn.active {
+  color: #fff0c4;
+  background: linear-gradient(180deg, #681a18 0%, #330c0b 100%);
+  box-shadow: inset 0 2px 0 #f0cf88;
+}
