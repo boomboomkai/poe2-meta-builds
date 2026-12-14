@@ -1,9 +1,25 @@
 /**
- * Path of Exile 2 互動式遊戲內天賦樹檢視器（Canvas 2D 引擎）
- * 支援：滑鼠滾輪縮放、手機雙指縮放（Pinch-to-Zoom）、拖曳平移、全螢幕、點擊任意節點檢視名稱與效果
+ * Path of Exile 2 官方遊戲內互動式天賦樹檢視器（Canvas 2D + GGG 官方精靈圖資產）
+ * 載入 Grinding Gear Games 官方匯出的：
+ * - 職業中央大插畫（background-<class>.webp）
+ * - 天賦樹中央金屬圓盤（group-background.webp）
+ * - 官方節點金屬雕花外框（frame.webp）
+ * - 4,392 個真實天賦節點圖示（skills.webp / skills-disabled.webp）
  */
 
-// 常見核心大點與職業起點的中英對照表（提升繁體中文閱讀體驗）
+const CLASS_BG_KEY = {
+  "決鬥者": "duelist",
+  "暗影刺客": "shadow",
+  "傭兵": "mercenary",
+  "僧侶": "monk",
+  "女巫": "witch",
+  "遊俠": "ranger",
+  "女術者": "sorceress",
+  "戰士": "warrior",
+  "女獵人": "huntress",
+  "德魯伊": "druid"
+};
+
 const NODE_ZH_MAP = {
   "Giant's Blood": "巨人之血",
   "Resolute Technique": "堅定決心",
@@ -27,16 +43,54 @@ const NODE_ZH_MAP = {
   "RANGER": "遊俠 / 女獵人起點"
 };
 
+// 官方 frame.webp 外框裁切座標 [sx, sy, sw, sh]
+const OFFICIAL_FRAMES = {
+  0: { unalloc: [76, 495, 51, 51], alloc: [460, 415, 51, 51] },       // Small Passive
+  1: { unalloc: [308, 415, 76, 76], alloc: [527, 0, 76, 76] },        // Notable
+  2: { unalloc: [0, 0, 109, 111], alloc: [218, 0, 109, 111] },        // Keystone
+  3: { unalloc: [527, 76, 76, 76], alloc: [527, 228, 76, 76] }        // Jewel Socket
+};
+
 const NODE_TYPE_INFO = {
-  0: { label: "小型天賦", radius: 26, badgeClass: "ntype-small" },
-  1: { label: "核心大點 Notable", radius: 46, badgeClass: "ntype-notable" },
-  2: { label: "基石大點 Keystone", radius: 68, badgeClass: "ntype-keystone" },
-  3: { label: "珠寶插槽 Jewel Socket", radius: 42, badgeClass: "ntype-jewel" },
-  4: { label: "職業起點 Class Start", radius: 92, badgeClass: "ntype-start" }
+  0: { label: "小型天賦", radius: 34, iconScale: 0.72, frameScale: 2.25, badgeClass: "ntype-small" },
+  1: { label: "核心大點 Notable", radius: 56, iconScale: 0.78, frameScale: 2.28, badgeClass: "ntype-notable" },
+  2: { label: "基石大點 Keystone", radius: 82, iconScale: 0.78, frameScale: 2.32, badgeClass: "ntype-keystone" },
+  3: { label: "珠寶插槽 Jewel Socket", radius: 50, iconScale: 0.72, frameScale: 2.22, badgeClass: "ntype-jewel" },
+  4: { label: "職業起點 Class Start", radius: 105, iconScale: 0.8, frameScale: 2.2, badgeClass: "ntype-start" }
 };
 
 let cachedTreeData = null;
 let treeLoadPromise = null;
+const imageCache = new Map();
+
+/** 載入並快取官方圖片 */
+function loadImage(url) {
+  if (imageCache.has(url)) return imageCache.get(url);
+  const p = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+  imageCache.set(url, p);
+  return p;
+}
+
+/** 載入共用官方天賦樹精靈表 */
+function loadSharedSprites() {
+  return Promise.all([
+    loadImage("./assets/tree/frame.webp"),
+    loadImage("./assets/tree/skills.webp"),
+    loadImage("./assets/tree/skills-disabled.webp"),
+    loadImage("./assets/tree/group-background.webp")
+  ]).then(([frameImg, skillsActiveImg, skillsInactiveImg, groupBgImg]) => ({
+    frameImg,
+    skillsActiveImg,
+    skillsInactiveImg,
+    groupBgImg
+  }));
+}
 
 /** 延遲載入並快取官方精簡天賦樹資料 */
 export async function loadTreeData() {
@@ -56,21 +110,25 @@ export async function loadTreeData() {
 }
 
 /**
- * 在指定容器內掛載互動式 POE2 天賦樹檢視器
- * @param {HTMLElement} container - 目標容器
- * @param {Object} build - 流派資料物件
+ * 在指定容器內掛載官方遊戲內圖片版互動 POE2 天賦樹檢視器
  */
 export async function mountPassiveTreeViewer(container, build) {
   container.innerHTML = `
     <div class="tree-loading">
       <div class="tree-spinner"></div>
-      <span>正在載入 POE2 官方天賦樹星圖（4,893 個節點）...</span>
+      <span>正在載入 POE2 官方遊戲內天賦樹圖片與節點圖示...</span>
     </div>
   `;
 
-  let treeData;
+  const bgKey = CLASS_BG_KEY[build.baseClass] || "duelist";
+
+  let treeData, sprites, classBgImg;
   try {
-    treeData = await loadTreeData();
+    [treeData, sprites, classBgImg] = await Promise.all([
+      loadTreeData(),
+      loadSharedSprites(),
+      loadImage(`./assets/tree/background-${bgKey}.webp`)
+    ]);
   } catch (err) {
     container.innerHTML = `<div class="tree-error">載入天賦樹失敗：${err.message}</div>`;
     return () => {};
@@ -78,8 +136,8 @@ export async function mountPassiveTreeViewer(container, build) {
 
   const allocatedArr = treeData.buildPaths[build.id] || [];
   const allocatedSet = new Set(allocatedArr);
+  const iconRects = treeData.iconRects || [];
 
-  // 統計建議配點中的核心大點與基石數量
   let notableCount = 0;
   let keystoneCount = 0;
   allocatedArr.forEach((id) => {
@@ -89,7 +147,6 @@ export async function mountPassiveTreeViewer(container, build) {
     if (n[2] === 2) keystoneCount++;
   });
 
-  // 建構檢視器 DOM
   container.innerHTML = `
     <div class="tree-viewer-shell" id="treeViewerShell">
       <div class="tree-toolbar">
@@ -110,7 +167,6 @@ export async function mountPassiveTreeViewer(container, build) {
       <div class="tree-canvas-stage" id="treeCanvasStage">
         <canvas class="tree-canvas" id="treeCanvas"></canvas>
 
-        <!-- 左下角操作提示與圖例 -->
         <div class="tree-legend-overlay">
           <span><i class="lg-dot lg-alloc"></i>建議配點</span>
           <span><i class="lg-dot lg-ks"></i>基石</span>
@@ -120,12 +176,11 @@ export async function mountPassiveTreeViewer(container, build) {
 
         <div class="tree-zoom-badge" id="treeZoomBadge">100%</div>
 
-        <!-- 點擊節點時顯示的遊戲內風格提示卡 -->
         <div class="tree-node-tooltip" id="treeNodeTooltip" hidden></div>
       </div>
 
       <div class="tree-footer-hint">
-        💡 拖曳可移動星圖、滾輪或雙指可放大縮小，<strong>點擊任一節點</strong>即可查看遊戲內天賦名稱與屬性效果。
+        💡 已載入 GGG 官方遊戲內天賦樹圖示、外框與職業中央原畫；支援滾輪/雙指縮放、拖曳平移，<strong>點擊任一節點</strong>查看名稱與屬性。
       </div>
     </div>
   `;
@@ -138,23 +193,20 @@ export async function mountPassiveTreeViewer(container, build) {
   const zoomBadgeEl = container.querySelector("#treeZoomBadge");
   const fsBtn = container.querySelector('[data-act="fullscreen"]');
 
-  // 預先準備節點陣列以加速繪製與命中偵測
   const nodeIds = Object.keys(treeData.nodes);
   const edges = treeData.edges;
 
-  // 攝影機狀態：世界座標 -> 螢幕座標: sx = wx * scale + offsetX
   let scale = 0.04;
   let offsetX = 0;
   let offsetY = 0;
   const MIN_SCALE = 0.012;
-  const MAX_SCALE = 0.42;
+  const MAX_SCALE = 0.45;
 
   let selectedNodeId = null;
   let hoveredNodeId = null;
   let isFullscreen = false;
   let rafId = null;
 
-  // 調整 Canvas 尺寸以符合裝置 DPR
   function resizeCanvas() {
     const rect = stage.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -164,7 +216,6 @@ export async function mountPassiveTreeViewer(container, build) {
     scheduleRender();
   }
 
-  // 將指定節點集合（或全樹）置中並縮放至合適比例
   function fitToNodes(ids, paddingRatio = 0.14) {
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
@@ -209,7 +260,6 @@ export async function mountPassiveTreeViewer(container, build) {
     scheduleRender();
   }
 
-  // 命中偵測：找出距離點擊點最近的節點（對手機觸控放大判定半徑）
   function hitTestNode(sx, sy, isTouch = false) {
     const { wx, wy } = screenToWorld(sx, sy);
     const extraScreenPx = isTouch ? 18 : 10;
@@ -219,10 +269,8 @@ export async function mountPassiveTreeViewer(container, build) {
     for (const id of nodeIds) {
       const n = treeData.nodes[id];
       const baseR = NODE_TYPE_INFO[n[2]].radius;
-      const hitWorldR = Math.max(baseR * 1.45, extraScreenPx / scale);
-      const dx = n[0] - wx;
-      const dy = n[1] - wy;
-      const d = Math.hypot(dx, dy);
+      const hitWorldR = Math.max(baseR * 1.35, extraScreenPx / scale);
+      const d = Math.hypot(n[0] - wx, n[1] - wy);
       if (d <= hitWorldR && d < bestDist) {
         bestDist = d;
         bestId = id;
@@ -231,7 +279,6 @@ export async function mountPassiveTreeViewer(container, build) {
     return bestId;
   }
 
-  // 顯示節點資訊浮動卡
   function showNodeTooltip(id) {
     selectedNodeId = id;
     if (!id || !treeData.nodes[id]) {
@@ -282,23 +329,93 @@ export async function mountPassiveTreeViewer(container, build) {
     });
   }
 
-  // 核心 Canvas 渲染函式
+  /** 繪製單一節點的官方精靈圖示與金屬外框 */
+  function drawOfficialNode(x, y, type, iconIdx, isAlloc, isDetailZoom) {
+    const info = NODE_TYPE_INFO[type];
+    const r = info.radius;
+
+    // 職業起點節點（外圍 6 大起點徽章）
+    if (type === 4) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = isAlloc ? "rgba(200, 155, 84, 0.35)" : "rgba(18, 22, 32, 0.85)";
+      ctx.fill();
+      ctx.strokeStyle = isAlloc ? "#ffebb0" : "rgba(200, 155, 84, 0.5)";
+      ctx.lineWidth = Math.max(16, 2.2 / scale);
+      ctx.stroke();
+      return;
+    }
+
+    // 超遠景時，未點亮小型節點用快速圓點確保 60fps
+    if (!isDetailZoom && !isAlloc && type === 0) {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.85, 0, Math.PI * 2);
+      ctx.fillStyle = "#1d2230";
+      ctx.fill();
+      ctx.strokeStyle = "#485269";
+      ctx.lineWidth = Math.max(6, 0.9 / scale);
+      ctx.stroke();
+      return;
+    }
+
+    // 已點亮發光外暈
+    if (isAlloc && (type === 2 || type === 1)) {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 1.48, 0, Math.PI * 2);
+      ctx.fillStyle = type === 2 ? "rgba(255, 195, 77, 0.28)" : "rgba(232, 184, 84, 0.2)";
+      ctx.fill();
+    }
+
+    // 1. 畫節點底圓 + 官方技能圖示（圓形裁切）
+    const spriteImg = isAlloc ? sprites.skillsActiveImg : sprites.skillsInactiveImg;
+    if (spriteImg && iconIdx >= 0 && iconRects[iconIdx]) {
+      const rect = iconRects[iconIdx];
+      const sx = isAlloc ? rect[0] : rect[4];
+      const sy = isAlloc ? rect[1] : rect[5];
+      const sw = isAlloc ? rect[2] : rect[6];
+      const sh = isAlloc ? rect[3] : rect[7];
+      const iconSize = r * 2 * info.iconScale;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, iconSize * 0.52, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = "#0a0d14";
+      ctx.fillRect(x - iconSize / 2, y - iconSize / 2, iconSize, iconSize);
+      ctx.drawImage(spriteImg, sx, sy, sw, sh, x - iconSize / 2, y - iconSize / 2, iconSize, iconSize);
+      ctx.restore();
+    } else {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.78, 0, Math.PI * 2);
+      ctx.fillStyle = isAlloc ? "#d49a45" : "#151a26";
+      ctx.fill();
+    }
+
+    // 2. 疊上官方金屬雕花外框（frame.webp）
+    const frameDef = OFFICIAL_FRAMES[type];
+    if (sprites.frameImg && frameDef) {
+      const fr = isAlloc ? frameDef.alloc : frameDef.unalloc;
+      const fw = r * info.frameScale;
+      const fh = fw * (fr[3] / fr[2]);
+      ctx.drawImage(sprites.frameImg, fr[0], fr[1], fr[2], fr[3], x - fw / 2, y - fh / 2, fw, fh);
+    }
+  }
+
   function render() {
     const rect = stage.getBoundingClientRect();
     const w = rect.width;
     const h = rect.height;
     if (!w || !h) return;
 
-    // 1. 深空遊戲內天賦星圖背景
-    const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.78);
-    bgGrad.addColorStop(0, "#101624");
-    bgGrad.addColorStop(0.55, "#090d16");
-    bgGrad.addColorStop(1, "#05070c");
+    // 1. 遊戲內深空底色
+    const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
+    bgGrad.addColorStop(0, "#0e1320");
+    bgGrad.addColorStop(0.6, "#080b13");
+    bgGrad.addColorStop(1, "#04060a");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // 計算可見世界邊界做視錐剔除（Frustum Culling）確保 60fps
-    const pad = 350;
+    const pad = 420;
     const visMinX = (0 - offsetX) / scale - pad;
     const visMaxX = (w - offsetX) / scale + pad;
     const visMinY = (0 - offsetY) / scale - pad;
@@ -308,29 +425,39 @@ export async function mountPassiveTreeViewer(container, build) {
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // 2. 繪製遊戲內風格星座盤裝飾星環
-    ctx.strokeStyle = "rgba(200, 155, 84, 0.08)";
-    ctx.lineWidth = Math.max(12, 1.2 / scale);
-    [1650, 4800, 8800, 13200, 17800].forEach((r) => {
+    // 2. 繪製官方遊戲內中央大圓盤與該職業專屬原畫
+    if (sprites.groupBgImg) {
+      const discSize = 3100;
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.drawImage(sprites.groupBgImg, 0, 0, 2000, 2000, -discSize / 2, -discSize / 2, discSize, discSize);
+      ctx.restore();
+    }
+
+    if (classBgImg) {
+      const artSize = 2780;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, artSize * 0.46, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.globalAlpha = 0.92;
+      ctx.drawImage(classBgImg, -artSize / 2, -artSize / 2, artSize, artSize);
+      ctx.restore();
+    }
+
+    // 淡淡的星盤輔助同心圓
+    ctx.strokeStyle = "rgba(200, 155, 84, 0.06)";
+    ctx.lineWidth = Math.max(12, 1.1 / scale);
+    [4800, 8800, 13200, 17800].forEach((r) => {
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.stroke();
     });
 
-    // 中心星盤六芒放射軸線
-    ctx.strokeStyle = "rgba(200, 155, 84, 0.05)";
-    for (let i = 0; i < 6; i++) {
-      const ang = (i * Math.PI) / 3 - Math.PI / 2;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(Math.cos(ang) * 19500, Math.sin(ang) * 19500);
-      ctx.stroke();
-    }
-
-    // 3. 繪製未點亮的背景連線
+    // 3. 未點亮連線
     ctx.beginPath();
-    ctx.strokeStyle = "rgba(105, 118, 145, 0.34)";
-    ctx.lineWidth = Math.max(14, 1.25 / scale);
+    ctx.strokeStyle = "rgba(110, 122, 148, 0.38)";
+    ctx.lineWidth = Math.max(16, 1.35 / scale);
     for (let i = 0; i < edges.length; i++) {
       const a = edges[i][0];
       const b = edges[i][1];
@@ -350,7 +477,7 @@ export async function mountPassiveTreeViewer(container, build) {
     }
     ctx.stroke();
 
-    // 4. 繪製「建議配點」黃金發光路徑連線（先畫外暈再畫實金線）
+    // 4. 建議配點金色發光連線
     ctx.beginPath();
     for (let i = 0; i < edges.length; i++) {
       const a = edges[i][0];
@@ -361,18 +488,20 @@ export async function mountPassiveTreeViewer(container, build) {
       ctx.moveTo(na[0], na[1]);
       ctx.lineTo(nb[0], nb[1]);
     }
-    ctx.strokeStyle = "rgba(232, 180, 72, 0.28)";
-    ctx.lineWidth = Math.max(58, 7 / scale);
+    ctx.strokeStyle = "rgba(240, 185, 75, 0.34)";
+    ctx.lineWidth = Math.max(64, 7.5 / scale);
     ctx.lineCap = "round";
     ctx.stroke();
 
-    ctx.strokeStyle = "#f2c66d";
-    ctx.lineWidth = Math.max(24, 2.6 / scale);
+    ctx.strokeStyle = "#f5cb73";
+    ctx.lineWidth = Math.max(26, 2.8 / scale);
     ctx.stroke();
 
-    // 5. 繪製所有可見節點
-    const showLabels = scale >= 0.068;
+    // 5. 繪製可見節點（先畫未點亮，再畫已點亮確保金框不被蓋住）
+    const isDetailZoom = scale >= 0.032;
+    const showNotableLabels = scale >= 0.068;
     const allocatedLabels = [];
+    const allocVisible = [];
 
     for (let i = 0; i < nodeIds.length; i++) {
       const id = nodeIds[i];
@@ -381,110 +510,51 @@ export async function mountPassiveTreeViewer(container, build) {
       const y = n[1];
       if (x < visMinX || x > visMaxX || y < visMinY || y > visMaxY) continue;
 
-      const type = n[2];
-      const isAlloc = allocatedSet.has(id);
-      const isSel = id === selectedNodeId;
-      const isHov = id === hoveredNodeId;
-      const r = NODE_TYPE_INFO[type].radius;
-
-      // 未點亮節點
-      if (!isAlloc) {
-        ctx.beginPath();
-        if (type === 3) {
-          // 珠寶插槽：菱形
-          ctx.moveTo(x, y - r);
-          ctx.lineTo(x + r, y);
-          ctx.lineTo(x, y + r);
-          ctx.lineTo(x - r, y);
-          ctx.closePath();
-          ctx.fillStyle = "#121c2e";
-          ctx.fill();
-          ctx.strokeStyle = "#4b74b5";
-          ctx.lineWidth = Math.max(8, 1.2 / scale);
-          ctx.stroke();
-        } else {
-          ctx.arc(x, y, r, 0, Math.PI * 2);
-          if (type === 4) {
-            ctx.fillStyle = "#181c28";
-            ctx.fill();
-            ctx.strokeStyle = "rgba(200, 155, 84, 0.55)";
-            ctx.lineWidth = Math.max(14, 2 / scale);
-            ctx.stroke();
-          } else if (type === 2) {
-            ctx.fillStyle = "#1e1a18";
-            ctx.fill();
-            ctx.strokeStyle = "#9c7b46";
-            ctx.lineWidth = Math.max(12, 1.8 / scale);
-            ctx.stroke();
-          } else if (type === 1) {
-            ctx.fillStyle = "#191c26";
-            ctx.fill();
-            ctx.strokeStyle = "#6c768f";
-            ctx.lineWidth = Math.max(9, 1.4 / scale);
-            ctx.stroke();
-          } else {
-            ctx.fillStyle = "#202636";
-            ctx.fill();
-            ctx.strokeStyle = "#485269";
-            ctx.lineWidth = Math.max(6, 0.9 / scale);
-            ctx.stroke();
-          }
-        }
-      } else {
-        // 已點亮（建議配點）發光節點
-        if (type === 2 || type === 1 || type === 4) {
-          ctx.beginPath();
-          ctx.arc(x, y, r * 1.55, 0, Math.PI * 2);
-          ctx.fillStyle = type === 2 ? "rgba(255, 195, 77, 0.25)" : "rgba(232, 184, 84, 0.18)";
-          ctx.fill();
-        }
-
-        ctx.beginPath();
-        ctx.arc(x, y, r * 1.08, 0, Math.PI * 2);
-        if (type === 2) {
-          ctx.fillStyle = "#ffb84d";
-          ctx.strokeStyle = "#fff1c2";
-          ctx.lineWidth = Math.max(16, 2.4 / scale);
-        } else if (type === 1) {
-          ctx.fillStyle = "#e0a542";
-          ctx.strokeStyle = "#ffebb0";
-          ctx.lineWidth = Math.max(12, 1.8 / scale);
-        } else if (type === 4) {
-          ctx.fillStyle = "#c89b54";
-          ctx.strokeStyle = "#fff1c2";
-          ctx.lineWidth = Math.max(18, 2.6 / scale);
-        } else {
-          ctx.fillStyle = "#f2c66d";
-          ctx.strokeStyle = "#fff2c6";
-          ctx.lineWidth = Math.max(8, 1.1 / scale);
-        }
-        ctx.fill();
-        ctx.stroke();
-
-        // 收集需要顯示名稱標籤的重要已點節點
-        if (type === 2 || type === 4 || (type === 1 && showLabels)) {
-          allocatedLabels.push({ x, y, r, type, name: n[3] });
-        }
+      if (allocatedSet.has(id)) {
+        allocVisible.push(id);
+        continue;
       }
-
-      // 選中或懸停高亮外環
-      if (isSel || isHov) {
+      drawOfficialNode(x, y, n[2], n[5], false, isDetailZoom);
+      if (id === selectedNodeId || id === hoveredNodeId) {
+        const r = NODE_TYPE_INFO[n[2]].radius;
         ctx.beginPath();
-        ctx.arc(x, y, r * 1.65, 0, Math.PI * 2);
-        ctx.strokeStyle = isSel ? "#ffffff" : "rgba(255, 255, 255, 0.65)";
+        ctx.arc(x, y, r * 1.45, 0, Math.PI * 2);
+        ctx.strokeStyle = id === selectedNodeId ? "#ffffff" : "rgba(255,255,255,0.65)";
         ctx.lineWidth = Math.max(14, 2.2 / scale);
         ctx.stroke();
       }
     }
 
-    // 6. 繪製重要節點文字標籤（以螢幕像素字體清晰顯示）
+    for (let i = 0; i < allocVisible.length; i++) {
+      const id = allocVisible[i];
+      const n = treeData.nodes[id];
+      const x = n[0];
+      const y = n[1];
+      const type = n[2];
+      drawOfficialNode(x, y, type, n[5], true, true);
+
+      if (type === 2 || type === 4 || (type === 1 && showNotableLabels)) {
+        allocatedLabels.push({ x, y, r: NODE_TYPE_INFO[type].radius, type, name: n[3] });
+      }
+
+      if (id === selectedNodeId || id === hoveredNodeId) {
+        const r = NODE_TYPE_INFO[type].radius;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 1.5, 0, Math.PI * 2);
+        ctx.strokeStyle = id === selectedNodeId ? "#ffffff" : "rgba(255,255,255,0.7)";
+        ctx.lineWidth = Math.max(16, 2.4 / scale);
+        ctx.stroke();
+      }
+    }
+
     ctx.restore();
 
+    // 6. 繪製核心節點螢幕字體標籤
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     for (const lbl of allocatedLabels) {
       const sx = lbl.x * scale + offsetX;
-      const sy = lbl.y * scale + offsetY + lbl.r * scale + 5;
+      const sy = lbl.y * scale + offsetY + lbl.r * scale + 6;
       if (sx < -60 || sx > w + 60 || sy < -30 || sy > h + 30) continue;
 
       const text = NODE_ZH_MAP[lbl.name] || lbl.name;
@@ -492,18 +562,16 @@ export async function mountPassiveTreeViewer(container, build) {
       ctx.font = `700 ${fontSize}px "Noto Sans TC", sans-serif`;
       const tw = ctx.measureText(text).width;
 
-      ctx.fillStyle = "rgba(8, 10, 16, 0.82)";
+      ctx.fillStyle = "rgba(8, 10, 16, 0.86)";
       ctx.fillRect(sx - tw / 2 - 5, sy - 2, tw + 10, fontSize + 5);
       ctx.fillStyle = lbl.type === 2 ? "#ffd479" : "#f0e6d2";
       ctx.fillText(text, sx, sy);
     }
 
-    // 更新縮放倍率指示
-    const zoomPct = Math.round((scale / 0.04) * 100);
-    zoomBadgeEl.textContent = `${zoomPct}%`;
+    zoomBadgeEl.textContent = `${Math.round((scale / 0.04) * 100)}%`;
   }
 
-  // ==================== 滑鼠與觸控互動事件 ====================
+  // ==================== 滑鼠與手機觸控事件 ====================
   let isDragging = false;
   let dragMoved = false;
   let lastX = 0;
@@ -557,20 +625,17 @@ export async function mountPassiveTreeViewer(container, build) {
     showNodeTooltip(hit);
   });
 
-  // 滑鼠滾輪縮放
   canvas.addEventListener(
     "wheel",
     (e) => {
       e.preventDefault();
       const rect = canvas.getBoundingClientRect();
-      const factor = e.deltaY < 0 ? 1.18 : 0.85;
-      zoomAt(factor, e.clientX - rect.left, e.clientY - rect.top);
+      zoomAt(e.deltaY < 0 ? 1.18 : 0.85, e.clientX - rect.left, e.clientY - rect.top);
     },
     { passive: false }
   );
 
-  // 手機觸控：單指平移 / 點擊 + 雙指捏合縮放（Pinch-to-Zoom）
-  let touchMode = null; // "pan" | "pinch"
+  let touchMode = null;
   let touchStartX = 0;
   let touchStartY = 0;
   let pinchDist = 0;
@@ -634,7 +699,6 @@ export async function mountPassiveTreeViewer(container, build) {
     if (e.touches.length === 0) touchMode = null;
   });
 
-  // 工具列按鈕
   container.querySelectorAll(".tree-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const act = btn.dataset.act;
@@ -658,13 +722,11 @@ export async function mountPassiveTreeViewer(container, build) {
   const onWindowResize = () => resizeCanvas();
   window.addEventListener("resize", onWindowResize);
 
-  // 初次繪製並自動聚焦至該流派的建議配點區
   requestAnimationFrame(() => {
     resizeCanvas();
     fitToNodes(allocatedArr, 0.15);
   });
 
-  // 回傳清理函式，避免 Modal 關閉後殘留事件監聽器
   return () => {
     window.removeEventListener("mousemove", onWindowMouseMove);
     window.removeEventListener("mouseup", onWindowMouseUp);
