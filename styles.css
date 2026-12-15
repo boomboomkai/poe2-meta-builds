@@ -5113,3 +5113,249 @@ body {
     border-image-width: 8px 15px !important;
   }
 }
+
+
+/* ==================== 官方最新消息條 & 版本差異 Release Notes ==================== */
+.official-news-strip {
+  margin-top: 10px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background:
+    radial-gradient(ellipse 55% 120% at 15% 50%, rgba(235, 114, 46, 0.2), transparent 68%),
+    linear-gradient(90deg, rgba(16, 24, 38, 0.94) 0%, rgba(11, 16, 28, 0.96) 100%);
+  border: 1px solid #4d6285;
+  border-left: 3px solid #f0b65c;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 158, 0.16), 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+
+.news-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.news-pill-tag {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  color: #fff3d4;
+  background: linear-gradient(180deg, #9c3a1a 0%, #591c0c 100%);
+  border: 1px solid #e2a756;
+  letter-spacing: 0.04em;
+}
+
+.news-date {
+  flex-shrink: 0;
+  font-family: "Cinzel", serif;
+  font-size: 0.74rem;
+  color: #8fa2bf;
+}
+
+.news-headline-btn {
+  background: none;
+  border: none;
+  color: #eef3fb;
+  font-family: "Noto Serif TC", serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  transition: color 0.15s ease;
+}
+
+.news-headline-btn:hover {
+  color: #f6c97a;
+}
+
+.news-strip-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.news-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(7, 10, 17, 0.75);
+  border: 1px solid #354763;
+  padding: 2px 6px;
+}
+
+.news-arrow-btn {
+  background: none;
+  border: none;
+  color: #d8c298;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 1px 5px;
+  cursor: pointer;
+}
+
+.news-arrow-btn:hover {
+  color: #fff;
+}
+
+.news-page-num {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  color: #8fa2bf;
+}
+
+.news-open-btn {
+  font-size: 0.76rem !important;
+  padding: 3px 8px !important;
+  border-width: 4px 12px !important;
+  border-image-width: 8px 18px !important;
+}
+
+/* Modal 內的官方公告列表與版本差異對照卡 */
+.official-news-list,
+.release-diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.official-news-card,
+.release-diff-card {
+  border-style: solid;
+  border-width: 10px;
+  border-color: transparent;
+  border-image-source: url("./assets/ui/panel-frame.svg");
+  border-image-slice: 32 fill;
+  border-image-width: 18px;
+  border-image-repeat: stretch;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.official-news-meta,
+.diff-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.official-news-card h4,
+.release-diff-card h4 {
+  font-family: "Noto Serif TC", serif;
+  font-size: 1.02rem;
+  color: var(--gold-light);
+}
+
+.official-news-card p {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.news-ext-link {
+  align-self: flex-start;
+  text-decoration: none;
+  font-size: 0.8rem !important;
+  margin-top: 2px;
+}
+
+.diff-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.diff-col {
+  padding: 10px 12px;
+  background: rgba(6, 9, 16, 0.78);
+  border: 1px solid #32435e;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.diff-before {
+  border-left: 3px solid #6c7a91;
+  color: var(--text-secondary);
+}
+
+.diff-after {
+  border-left: 3px solid #f0b65c;
+  color: var(--text-primary);
+}
+
+.diff-col-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.diff-before .diff-col-label {
+  color: #8fa2bf;
+}
+
+.diff-after .diff-col-label {
+  color: #f6c97a;
+}
+
+.release-official-foot {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.release-official-foot a {
+  text-decoration: none;
+  display: inline-block;
+}
+
+@media (max-width: 760px) {
+  .diff-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .official-news-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .news-strip-left {
+    flex-wrap: wrap;
+    gap: 5px 8px;
+  }
+
+  .news-headline-btn {
+    white-space: normal;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    width: 100%;
+  }
+
+  .news-strip-actions {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .news-open-btn {
+    font-size: 0.74rem !important;
+  }
+}

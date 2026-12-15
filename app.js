@@ -9,7 +9,9 @@ import {
   POPULAR_UNIQUES,
   POPULAR_KEYSTONES,
   BUILDS_DATA,
-  BUILD_VIDEOS
+  BUILD_VIDEOS,
+  OFFICIAL_NEWS,
+  RELEASE_NOTES_DIFF
 } from "./data.js";
 import { mountPassiveTreeViewer } from "./tree-viewer.js";
 import {
@@ -150,6 +152,18 @@ const compareModal = document.getElementById("compareModal");
 const compareModalContent = document.getElementById("compareModalContent");
 const closeCompareModalBtn = document.getElementById("closeCompareModalBtn");
 
+const releaseNotesModal = document.getElementById("releaseNotesModal");
+const releaseNotesModalContent = document.getElementById("releaseNotesModalContent");
+const closeReleaseModalBtn = document.getElementById("closeReleaseModalBtn");
+const newsActiveTag = document.getElementById("newsActiveTag");
+const newsActiveDate = document.getElementById("newsActiveDate");
+const newsHeadlineBtn = document.getElementById("newsHeadlineBtn");
+const newsPrevBtn = document.getElementById("newsPrevBtn");
+const newsNextBtn = document.getElementById("newsNextBtn");
+const newsPageNum = document.getElementById("newsPageNum");
+const openNewsBtn = document.getElementById("openNewsBtn");
+const openReleaseBtn = document.getElementById("openReleaseBtn");
+
 const qaQuickList = document.getElementById("qaQuickList");
 const qaMessages = document.getElementById("qaMessages");
 const qaForm = document.getElementById("qaForm");
@@ -167,6 +181,7 @@ const floatingQaBtn = document.getElementById("floatingQaBtn");
 // ==================== 初始化 ====================
 function init() {
   bindEvents();
+  initOfficialNewsStrip();
   renderGallowsStage();
   renderClassHub();
   renderAnalytics();
@@ -240,8 +255,11 @@ function bindEvents() {
   // Modal 關閉事件
   closeModalBtn.addEventListener("click", () => closeModal(buildModal));
   closeCompareModalBtn.addEventListener("click", () => closeModal(compareModal));
+  if (closeReleaseModalBtn) {
+    closeReleaseModalBtn.addEventListener("click", () => closeModal(releaseNotesModal));
+  }
 
-  [buildModal, compareModal].forEach((overlay) => {
+  [buildModal, compareModal, releaseNotesModal].filter(Boolean).forEach((overlay) => {
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) closeModal(overlay);
     });
@@ -251,6 +269,7 @@ function bindEvents() {
     if (e.key === "Escape") {
       if (!buildModal.hidden) closeModal(buildModal);
       if (!compareModal.hidden) closeModal(compareModal);
+      if (releaseNotesModal && !releaseNotesModal.hidden) closeModal(releaseNotesModal);
     }
   });
 }
@@ -1551,6 +1570,122 @@ function initQaPanel() {
 
   updateQaModeUI();
   appendQaWelcome();
+}
+
+// ==================== 官方最新消息條與版本差異 Release Notes ====================
+let currentNewsIdx = 0;
+
+function renderNewsStripItem() {
+  if (!OFFICIAL_NEWS.length || !newsHeadlineBtn) return;
+  const item = OFFICIAL_NEWS[currentNewsIdx];
+  newsActiveTag.textContent = item.tag;
+  newsActiveDate.textContent = item.date;
+  newsHeadlineBtn.textContent = item.title;
+  newsPageNum.textContent = `${currentNewsIdx + 1}/${OFFICIAL_NEWS.length}`;
+}
+
+function initOfficialNewsStrip() {
+  if (!newsHeadlineBtn) return;
+  renderNewsStripItem();
+
+  newsPrevBtn.addEventListener("click", () => {
+    currentNewsIdx = (currentNewsIdx - 1 + OFFICIAL_NEWS.length) % OFFICIAL_NEWS.length;
+    renderNewsStripItem();
+  });
+
+  newsNextBtn.addEventListener("click", () => {
+    currentNewsIdx = (currentNewsIdx + 1) % OFFICIAL_NEWS.length;
+    renderNewsStripItem();
+  });
+
+  newsHeadlineBtn.addEventListener("click", () => openReleaseNotesModal("news"));
+  openNewsBtn.addEventListener("click", () => openReleaseNotesModal("news"));
+  openReleaseBtn.addEventListener("click", () => openReleaseNotesModal("diff"));
+}
+
+function openReleaseNotesModal(initialTab = "news") {
+  if (!releaseNotesModal || !releaseNotesModalContent) return;
+
+  releaseNotesModalContent.innerHTML = `
+    <div class="modal-hero">
+      <div class="modal-hero-top">
+        <span class="step-badge" style="margin-bottom:0;">OFFICIAL ANNOUNCEMENTS • v1.0.0</span>
+        <span class="tag-gold">2026/12/11 正式版上線</span>
+      </div>
+      <h2 id="releaseModalTitle">官方最新消息與版本差異 Release Notes</h2>
+      <p>同步彙整 Grinding Gear Games 官方論壇 v1.0.0《瓦爾克拉斯征服者》最新公告與 0.4/0.5 → 1.0 重大版本差異對照。</p>
+    </div>
+
+    <div class="modal-tabs" role="tablist">
+      <button type="button" class="modal-tab-btn ${initialTab === "news" ? "active" : ""}" data-rtab="news">❖ 官方最新消息（${OFFICIAL_NEWS.length}）</button>
+      <button type="button" class="modal-tab-btn ${initialTab === "diff" ? "active" : ""}" data-rtab="diff">❖ 版本差異 Release Notes（v1.0 vs 0.5）</button>
+    </div>
+
+    <!-- 分頁 1：官方最新消息 -->
+    <div class="modal-tab-panel ${initialTab === "news" ? "active" : ""}" id="rtab-news">
+      <div class="official-news-list">
+        ${OFFICIAL_NEWS.map(
+          (n) => `
+            <article class="official-news-card">
+              <div class="official-news-meta">
+                <span class="news-pill-tag">${n.tag}</span>
+                <span class="news-date">${n.date}</span>
+              </div>
+              <h4>${n.title}</h4>
+              <p>${n.summary}</p>
+              <a href="${n.url}" target="_blank" rel="noopener noreferrer" class="btn-outline-gold news-ext-link">
+                ${n.urlLabel}
+              </a>
+            </article>
+          `
+        ).join("")}
+      </div>
+    </div>
+
+    <!-- 分頁 2：版本差異 Release Notes -->
+    <div class="modal-tab-panel ${initialTab === "diff" ? "active" : ""}" id="rtab-diff">
+      <div class="release-diff-list">
+        ${RELEASE_NOTES_DIFF.map(
+          (d) => `
+            <article class="release-diff-card">
+              <div class="diff-card-head">
+                <h4>${d.category}</h4>
+                <span class="tag-gold">${d.badge}</span>
+              </div>
+              <div class="diff-compare-grid">
+                <div class="diff-col diff-before">
+                  <span class="diff-col-label">先前版本（0.4 / 0.5 EA）</span>
+                  <p>${d.before}</p>
+                </div>
+                <div class="diff-col diff-after">
+                  <span class="diff-col-label">最新版本（v1.0.0 正式版）</span>
+                  <p>${d.after}</p>
+                </div>
+              </div>
+            </article>
+          `
+        ).join("")}
+      </div>
+      <div class="release-official-foot">
+        <a href="https://www.pathofexile.com/forum/view-thread/4023062" target="_blank" rel="noopener noreferrer" class="btn-outline-gold">
+          ✦ 前往官方論壇檢視完整 Content Update 1.0.0 Patch Notes ↗
+        </a>
+      </div>
+    </div>
+  `;
+
+  const rTabs = releaseNotesModalContent.querySelectorAll(".modal-tab-btn");
+  const rPanels = releaseNotesModalContent.querySelectorAll(".modal-tab-panel");
+  rTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.rtab;
+      rTabs.forEach((b) => b.classList.toggle("active", b === btn));
+      rPanels.forEach((p) => p.classList.toggle("active", p.id === `rtab-${target}`));
+    });
+  });
+
+  releaseNotesModal.hidden = false;
+  document.body.style.overflow = "hidden";
 }
 
 // 啟動應用程式
