@@ -335,9 +335,9 @@ function renderGallowsStage() {
         class="gallows-quick-btn ${isActive ? "active" : ""}"
         data-gallows-id="${ch.id}"
       >
-        ${renderClassPortrait(ch.primaryClass, 24)}
-        <span>${ch.label}</span>
-        <small>→ ${ch.extendedClasses.join("・")}</small>
+        ${renderClassPortrait(ch.primaryClass, 50)}
+        <span class="gqb-name">${ch.label}</span>
+        <small>${ch.extendedClasses.join("・")}</small>
       </button>
     `;
   }).join("");
@@ -544,7 +544,10 @@ function enterClassZone(classId, presetAscendancy = "all") {
 /** 頂部職業快速切換膠囊 */
 function renderQuickClassSwitch() {
   const buttons = [
-    `<button type="button" class="quick-class-btn ${state.selectedClass === "ALL" ? "active" : ""}" data-qclass="ALL">✦ 全部職業</button>`,
+    `<button type="button" class="quick-class-btn quick-all-btn ${state.selectedClass === "ALL" ? "active" : ""}" data-qclass="ALL">
+      <span class="qall-badge">✦</span>
+      <span>全部職業</span>
+    </button>`,
     ...CLASSES_META.map(
       (c) => `
         <button
@@ -552,7 +555,7 @@ function renderQuickClassSwitch() {
           class="quick-class-btn ${state.selectedClass === c.id ? "active" : ""}"
           data-qclass="${c.id}"
         >
-          ${renderClassPortrait(c.id, 22)}
+          ${renderClassPortrait(c.id, 34)}
           <span>${c.id}</span>
         </button>
       `

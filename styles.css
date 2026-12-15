@@ -4699,3 +4699,154 @@ body {
     font-size: 0.78rem;
   }
 }
+
+
+/* ==================== 職業角色肖像頭像全面升級 & 手機免左右滑頭像網格 ==================== */
+
+/* 1. 全站職業頭像改為 POE2 鍛金八角切角立體肖像框（含下方職業卡片頭像） */
+.poe-class-portrait {
+  border-radius: 0;
+  border: none;
+  background: #0a0e18;
+  clip-path: polygon(
+    20% 0%, 80% 0%,
+    100% 20%, 100% 80%,
+    80% 100%, 20% 100%,
+    0% 80%, 0% 20%
+  );
+  filter: drop-shadow(0 0 1.5px #d9a052) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.poe-class-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.poe-portrait-ring {
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px rgba(245, 206, 128, 0.65),
+    inset 0 0 10px rgba(0, 0, 0, 0.72);
+}
+
+.class-hub-card:hover .poe-class-portrait,
+.gallows-quick-btn:hover .poe-class-portrait,
+.gallows-quick-btn.active .poe-class-portrait,
+.quick-class-btn:hover .poe-class-portrait,
+.quick-class-btn.active .poe-class-portrait {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 2px #ffda8a) drop-shadow(0 0 10px rgba(235, 134, 58, 0.45));
+}
+
+/* 2. 絞刑台下方角色頭像選單（桌機 6 欄、平板與手機 3x2 六宮格，完全免左右滑動） */
+.gallows-quick-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+
+.gallows-quick-btn {
+  padding: 10px 6px;
+  gap: 6px;
+}
+
+.gallows-quick-btn .gqb-name {
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* 3. 職業內頁快速切換改為角色頭像徽章網格（免左右滑動） */
+.zone-quick-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-class-btn {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 10px;
+  min-width: 68px;
+  font-size: 0.76rem;
+}
+
+.qall-badge {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: #f6c97a;
+  background: linear-gradient(180deg, #25344f 0%, #121a2b 100%);
+  clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
+  filter: drop-shadow(0 0 1px #d9a052);
+}
+
+@media (max-width: 960px) {
+  .gallows-quick-bar {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  /* 手機保留絞刑台大圖，下方改為 3x2 大頭像按鈕格狀陣列（不左右滑動） */
+  .gallows-stage {
+    display: block;
+  }
+
+  .gallows-quick-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    overflow-x: visible;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .gallows-quick-btn {
+    min-width: 0;
+    padding: 9px 4px;
+    gap: 5px;
+  }
+
+  .gallows-quick-btn .poe-class-portrait {
+    width: 46px !important;
+    height: 46px !important;
+  }
+
+  .gallows-quick-btn .gqb-name {
+    font-size: 0.82rem;
+  }
+
+  .gallows-quick-btn small {
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* 職業內頁快速職業切換同步改為 4 欄角色頭像網格（不左右滑動） */
+  .zone-quick-switch {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  .quick-class-btn {
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: 0.72rem;
+    white-space: normal;
+  }
+}

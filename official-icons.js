@@ -8,18 +8,18 @@ const SKILLS_H = 1606;
 const FRAME_W = 603;
 const FRAME_H = 571;
 
-// 官方職業原畫對應表
+// 官方職業清晰角色肖像頭像對應表
 export const CLASS_ART_MAP = {
-  "決鬥者": "./assets/tree/background-duelist.webp",
-  "暗影刺客": "./assets/tree/background-shadow.webp",
-  "傭兵": "./assets/tree/background-mercenary.webp",
-  "僧侶": "./assets/tree/background-monk.webp",
-  "女巫": "./assets/tree/background-witch.webp",
-  "遊俠": "./assets/tree/background-ranger.webp",
-  "女術者": "./assets/tree/background-sorceress.webp",
-  "戰士": "./assets/tree/background-warrior.webp",
-  "女獵人": "./assets/tree/background-huntress.webp",
-  "德魯伊": "./assets/tree/background-druid.webp"
+  "決鬥者": "./assets/portraits/duelist.jpg",
+  "暗影刺客": "./assets/portraits/shadow.jpg",
+  "傭兵": "./assets/portraits/mercenary.jpg",
+  "僧侶": "./assets/portraits/monk.jpg",
+  "女巫": "./assets/portraits/witch.jpg",
+  "遊俠": "./assets/portraits/ranger.jpg",
+  "女術者": "./assets/portraits/sorceress.jpg",
+  "戰士": "./assets/portraits/warrior.jpg",
+  "女獵人": "./assets/portraits/huntress.jpg",
+  "德魯伊": "./assets/portraits/druid.jpg"
 };
 
 // 官方 frame.webp 金屬外框裁切座標 [x, y, w, h]
