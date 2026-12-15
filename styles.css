@@ -3826,3 +3826,426 @@ body {
     font-size: 0.84rem;
   }
 }
+
+
+/* ==================== POE2 絞刑台互動選角舞臺與延伸分支 ==================== */
+.gallows-frame {
+  position: relative;
+  border-radius: 4px;
+  border: 1px solid #6b502a;
+  background: #0b0907;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(242, 208, 132, 0.28),
+    0 0 28px rgba(140, 42, 20, 0.2);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.gallows-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 576 / 267;
+  max-height: 490px;
+  overflow: hidden;
+  background: #070606;
+}
+
+.gallows-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.06) brightness(0.95);
+}
+
+.gallows-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 45%, transparent 48%, rgba(6, 5, 4, 0.78) 100%),
+    linear-gradient(180deg, rgba(8, 6, 5, 0.35) 0%, transparent 18%, transparent 74%, rgba(8, 6, 5, 0.85) 100%);
+  pointer-events: none;
+}
+
+.gallows-hotspots {
+  position: absolute;
+  inset: 0;
+}
+
+.gallows-hotspot {
+  position: absolute;
+  top: 8%;
+  bottom: 10%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  outline: none;
+}
+
+/* 角色身上垂直聚光燈柱 */
+.hotspot-beam {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(245, 208, 128, 0.0) 0%,
+    rgba(245, 208, 128, 0.22) 45%,
+    rgba(232, 130, 52, 0.26) 82%,
+    rgba(245, 208, 128, 0.0) 100%
+  );
+  border-left: 1px solid rgba(242, 208, 132, 0.28);
+  border-right: 1px solid rgba(242, 208, 132, 0.28);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.gallows-hotspot:hover .hotspot-beam,
+.gallows-hotspot:focus-visible .hotspot-beam,
+.gallows-hotspot.active .hotspot-beam {
+  opacity: 1;
+}
+
+.gallows-hotspot.active .hotspot-beam {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 150, 0.06) 0%,
+    rgba(255, 210, 118, 0.32) 45%,
+    rgba(220, 92, 42, 0.38) 84%,
+    rgba(255, 220, 140, 0.0) 100%
+  );
+  border-left: 1px solid rgba(255, 224, 152, 0.65);
+  border-right: 1px solid rgba(255, 224, 152, 0.65);
+}
+
+/* 角色腳下鍛金銘牌 */
+.hotspot-tag {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 10px;
+  min-width: 88px;
+  background: linear-gradient(180deg, rgba(24, 18, 14, 0.9) 0%, rgba(12, 9, 7, 0.96) 100%);
+  border: 1px solid rgba(196, 150, 82, 0.55);
+  color: #f3dca8;
+  font-family: "Noto Serif TC", serif;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+  clip-path: polygon(7px 0%, calc(100% - 7px) 0%, 100% 50%, calc(100% - 7px) 100%, 7px 100%, 0% 50%);
+}
+
+.hotspot-tag strong {
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.hotspot-tag small {
+  font-size: 0.66rem;
+  color: #c2b298;
+  white-space: nowrap;
+}
+
+.gallows-hotspot:hover .hotspot-tag,
+.gallows-hotspot.active .hotspot-tag {
+  transform: translateY(-4px) scale(1.04);
+  background: linear-gradient(180deg, #741c19 0%, #3d0e0c 100%);
+  border-color: #ffe096;
+  color: #fff5d6;
+  box-shadow: 0 0 16px rgba(240, 186, 86, 0.45), 0 6px 16px rgba(0, 0, 0, 0.9);
+}
+
+.gallows-hotspot.active .hotspot-tag small,
+.gallows-hotspot:hover .hotspot-tag small {
+  color: #ffe3a3;
+}
+
+/* 絞刑台下方快捷角色列 */
+.gallows-quick-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, #16110d 0%, #0d0a08 100%);
+  border-top: 1px solid #594326;
+}
+
+.gallows-quick-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  background: linear-gradient(180deg, #211a14 0%, #130f0c 100%);
+  border: 1px solid #4d3b23;
+  color: var(--text-primary);
+  font-family: "Noto Serif TC", serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  clip-path: polygon(6px 0%, calc(100% - 6px) 0%, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0% calc(100% - 6px), 0% 6px);
+}
+
+.gallows-quick-btn small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.gallows-quick-btn:hover,
+.gallows-quick-btn.active {
+  background: linear-gradient(180deg, #681a18 0%, #380d0c 100%);
+  border-color: #f0cf88;
+  color: #fff2cc;
+}
+
+.gallows-quick-btn:hover small,
+.gallows-quick-btn.active small {
+  color: #f6d78e;
+}
+
+/* 選定角色延伸職業與流派面板 */
+.gallows-branch-panel {
+  margin-bottom: 24px;
+  padding: 20px 22px;
+  border-radius: 3px;
+  border: 1px solid #9c7438;
+  background-color: #16110d;
+  background-image:
+    linear-gradient(to right, #f0cf88 2px, transparent 2px),
+    linear-gradient(to bottom, #f0cf88 2px, transparent 2px),
+    linear-gradient(to left, #f0cf88 2px, transparent 2px),
+    linear-gradient(to bottom, #f0cf88 2px, transparent 2px),
+    linear-gradient(to right, #f0cf88 2px, transparent 2px),
+    linear-gradient(to top, #f0cf88 2px, transparent 2px),
+    linear-gradient(to left, #f0cf88 2px, transparent 2px),
+    linear-gradient(to top, #f0cf88 2px, transparent 2px),
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(120, 28, 22, 0.22), transparent 65%),
+    linear-gradient(180deg, rgba(32, 24, 18, 0.96) 0%, rgba(14, 11, 9, 0.98) 100%);
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%,
+    0 0, 0 0;
+  background-size:
+    14px 14px, 14px 14px,
+    14px 14px, 14px 14px,
+    14px 14px, 14px 14px,
+    14px 14px, 14px 14px,
+    100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+  animation: fadeIn 0.22s ease;
+}
+
+.gallows-branch-panel[hidden] {
+  display: none;
+}
+
+.branch-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(201, 157, 86, 0.28);
+}
+
+.branch-panel-head h3 {
+  font-family: "Noto Serif TC", serif;
+  font-size: 1.28rem;
+  color: var(--gold-light);
+  margin-bottom: 4px;
+}
+
+.branch-panel-head p {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.branch-classes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.branch-class-card {
+  background: rgba(12, 9, 7, 0.82);
+  border: 1px solid #594326;
+  border-top: 2px solid var(--class-accent, #c99d56);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.branch-class-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.branch-class-head h4 {
+  font-family: "Noto Serif TC", serif;
+  font-size: 1.08rem;
+  color: var(--gold-light);
+}
+
+.branch-class-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.branch-class-desc {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+.branch-builds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.branch-build-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  text-align: left;
+  background: linear-gradient(180deg, rgba(32, 24, 18, 0.92) 0%, rgba(16, 13, 10, 0.96) 100%);
+  border: 1px solid #4d3b23;
+  color: var(--text-primary);
+  font-family: "Noto Serif TC", serif;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.branch-build-item:hover {
+  border-color: #f0cf88;
+  background: linear-gradient(90deg, rgba(104, 26, 24, 0.55) 0%, rgba(34, 24, 18, 0.96) 100%);
+  transform: translateX(2px);
+}
+
+.branch-build-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.branch-build-left strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #f4e2bc;
+}
+
+.branch-build-left span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.branch-build-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.branch-stat-mini {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.all-classes-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  color: var(--gold-light);
+  font-family: "Noto Serif TC", serif;
+  font-size: 0.94rem;
+  letter-spacing: 0.08em;
+}
+
+.all-classes-divider::before,
+.all-classes-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 157, 86, 0.45), transparent);
+}
+
+@media (max-width: 960px) {
+  .gallows-quick-bar {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .branch-classes-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hotspot-tag {
+    min-width: 0;
+    padding: 3px 5px;
+  }
+
+  .hotspot-tag strong {
+    font-size: 0.68rem;
+  }
+
+  .hotspot-tag small {
+    display: none;
+  }
+
+  .gallows-quick-bar {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .gallows-quick-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallows-quick-btn {
+    flex-shrink: 0;
+    min-width: 112px;
+  }
+
+  .gallows-branch-panel {
+    padding: 14px;
+  }
+
+  .branch-build-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .branch-build-right {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+}

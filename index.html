@@ -83,19 +83,37 @@
   <main class="container main-content">
     <!-- ==================== 視圖一：職業專區與流派 ==================== -->
     <section id="view-rankings" class="view-section active">
-      <!-- 步驟一：職業專區選擇大廳 -->
+      <!-- 步驟一：絞刑台互動選角與職業專區大廳 -->
       <div id="classHubStage" class="class-hub-stage">
         <div class="hub-header">
           <div>
-            <div class="step-badge">STEP 1 • 選擇基礎職業</div>
-            <h2 class="hub-title">瓦爾克拉斯職業專區</h2>
-            <p class="hub-desc">先挑選你想遊玩的基礎職業，進入專屬頁面查看該職業底下的熱門昇華、流派排名、技能連線與裝備配置。</p>
+            <div class="step-badge">STEP 1 • 絞刑台選角大廳</div>
+            <h2 class="hub-title">點擊絞刑台上的流亡者，延伸探索職業與流派</h2>
+            <p class="hub-desc">點擊圖片中任一位角色，即刻展開該起點所延伸的所有基礎職業、熱門昇華與終局流派排名。</p>
           </div>
           <button type="button" id="viewAllBuildsBtn" class="btn-outline-gold">
             ✦ 檢視全職業綜合排行（24 個流派）
           </button>
         </div>
 
+        <!-- POE2 經典絞刑台互動選角舞台 -->
+        <div class="gallows-frame">
+          <div class="gallows-stage" id="gallowsStage">
+            <img src="./assets/gallows-select.jpg" alt="Path of Exile 2 絞刑台角色選擇畫面" class="gallows-img" />
+            <div class="gallows-vignette" aria-hidden="true"></div>
+            <div id="gallowsHotspots" class="gallows-hotspots"></div>
+          </div>
+          <!-- 手機與快捷角色列 -->
+          <div id="gallowsQuickBar" class="gallows-quick-bar"></div>
+        </div>
+
+        <!-- 選定絞刑台角色後，即時延伸展開的職業與流派面板 -->
+        <div id="gallowsBranchPanel" class="gallows-branch-panel" hidden></div>
+
+        <!-- 全部 10 大職業總覽標題與網格 -->
+        <div class="all-classes-divider">
+          <span>❖ 全部 10 大基礎職業專區總覽</span>
+        </div>
         <div id="classHubGrid" class="class-hub-grid"></div>
       </div>
 

@@ -54,6 +54,75 @@ const viewSections = document.querySelectorAll(".view-section");
 const classHubStage = document.getElementById("classHubStage");
 const classHubGrid = document.getElementById("classHubGrid");
 const viewAllBuildsBtn = document.getElementById("viewAllBuildsBtn");
+const gallowsHotspots = document.getElementById("gallowsHotspots");
+const gallowsQuickBar = document.getElementById("gallowsQuickBar");
+const gallowsBranchPanel = document.getElementById("gallowsBranchPanel");
+
+/** POE2 絞刑台 6 位流亡者精準熱區與延伸職業對照表 */
+const GALLOWS_CHARACTERS = [
+  {
+    id: "witch",
+    label: "女巫",
+    sub: "智慧起點",
+    attrDesc: "純智慧 • 召喚 / 混沌 / 鮮血",
+    leftPct: 14.2,
+    widthPct: 11.4,
+    primaryClass: "女巫",
+    extendedClasses: ["女巫", "女術者"]
+  },
+  {
+    id: "warrior",
+    label: "戰士",
+    sub: "力量起點",
+    attrDesc: "力量系 • 重擊 / 圖騰 / 自然變身",
+    leftPct: 26.0,
+    widthPct: 12.6,
+    primaryClass: "戰士",
+    extendedClasses: ["戰士", "德魯伊"]
+  },
+  {
+    id: "ranger",
+    label: "遊俠",
+    sub: "敏捷起點",
+    attrDesc: "純敏捷 • 元素弓 / 劇毒 / 長矛",
+    leftPct: 39.2,
+    widthPct: 10.6,
+    primaryClass: "遊俠",
+    extendedClasses: ["遊俠", "女獵人"]
+  },
+  {
+    id: "sorceress",
+    label: "女術者",
+    sub: "元素起點",
+    attrDesc: "元素與自然法系 • 冰火雷 / 先知圖騰",
+    leftPct: 51.0,
+    widthPct: 10.8,
+    primaryClass: "女術者",
+    extendedClasses: ["女術者", "德魯伊"]
+  },
+  {
+    id: "mercenary",
+    label: "傭兵",
+    sub: "力敏起點",
+    attrDesc: "力量 / 敏捷 • 十字弓 / 雙手劍決鬥",
+    leftPct: 62.8,
+    widthPct: 11.6,
+    primaryClass: "傭兵",
+    extendedClasses: ["傭兵", "決鬥者"]
+  },
+  {
+    id: "monk",
+    label: "僧侶",
+    sub: "敏智起點",
+    attrDesc: "敏捷 / 智慧 • 細杖連招 / 陷阱刺客",
+    leftPct: 74.8,
+    widthPct: 11.2,
+    primaryClass: "僧侶",
+    extendedClasses: ["僧侶", "暗影刺客"]
+  }
+];
+
+let activeGallowsId = null;
 
 const classBuildsStage = document.getElementById("classBuildsStage");
 const backToHubBtn = document.getElementById("backToHubBtn");
@@ -98,6 +167,7 @@ const floatingQaBtn = document.getElementById("floatingQaBtn");
 // ==================== 初始化 ====================
 function init() {
   bindEvents();
+  renderGallowsStage();
   renderClassHub();
   renderAnalytics();
   renderUniquesAndKeystones();
@@ -218,6 +288,146 @@ function syncStageVisibility() {
   const isHub = state.stage === "hub";
   classHubStage.hidden = !isHub;
   classBuildsStage.hidden = isHub;
+}
+
+// ==================== 步驟一：絞刑台互動選角與延伸職業流派 ====================
+function renderGallowsStage() {
+  if (!gallowsHotspots || !gallowsQuickBar) return;
+
+  gallowsHotspots.innerHTML = GALLOWS_CHARACTERS.map((ch) => {
+    const isActive = activeGallowsId === ch.id;
+    return `
+      <button
+        type="button"
+        class="gallows-hotspot ${isActive ? "active" : ""}"
+        data-gallows-id="${ch.id}"
+        style="left:${ch.leftPct}%; width:${ch.widthPct}%;"
+        aria-label="選擇絞刑台角色：${ch.label}（延伸 ${ch.extendedClasses.join("、")}）"
+      >
+        <span class="hotspot-beam" aria-hidden="true"></span>
+        <span class="hotspot-tag">
+          <strong>${ch.label}</strong>
+          <small>${ch.extendedClasses.join(" / ")}</small>
+        </span>
+      </button>
+    `;
+  }).join("");
+
+  gallowsQuickBar.innerHTML = GALLOWS_CHARACTERS.map((ch) => {
+    const isActive = activeGallowsId === ch.id;
+    return `
+      <button
+        type="button"
+        class="gallows-quick-btn ${isActive ? "active" : ""}"
+        data-gallows-id="${ch.id}"
+      >
+        ${renderClassPortrait(ch.primaryClass, 24)}
+        <span>${ch.label}</span>
+        <small>→ ${ch.extendedClasses.join("・")}</small>
+      </button>
+    `;
+  }).join("");
+
+  const handleSelect = (id) => {
+    activeGallowsId = id;
+    renderGallowsStage();
+    renderGallowsBranch(id);
+  };
+
+  gallowsHotspots.querySelectorAll(".gallows-hotspot").forEach((btn) => {
+    btn.addEventListener("click", () => handleSelect(btn.dataset.gallowsId));
+  });
+
+  gallowsQuickBar.querySelectorAll(".gallows-quick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => handleSelect(btn.dataset.gallowsId));
+  });
+}
+
+/** 渲染選定絞刑台角色後延伸出的職業專區與旗下流派 */
+function renderGallowsBranch(charId) {
+  const ch = GALLOWS_CHARACTERS.find((c) => c.id === charId);
+  if (!ch || !gallowsBranchPanel) return;
+
+  const branchCardsHtml = ch.extendedClasses
+    .map((clsName) => {
+      const clsMeta = CLASSES_META.find((c) => c.id === clsName);
+      const stats = getClassStats(clsName);
+      if (!clsMeta) return "";
+
+      const buildsListHtml = stats.builds
+        .map(
+          (b) => `
+            <button type="button" class="branch-build-item" data-open-build="${b.id}">
+              <div class="branch-build-left">
+                ${renderOfficialSkillIcon(getBuildIconKey(b.id), 32, "small")}
+                <div>
+                  <strong>${b.name}</strong>
+                  <span>${b.ascendancy} • 主打：${zhOnly(b.mainSkill.name).split("/")[0].trim()}</span>
+                </div>
+              </div>
+              <div class="branch-build-right">
+                <span class="tier-badge tier-${b.tier}">${b.tier}</span>
+                <span class="branch-stat-mini">清怪 ${b.ratings.clearSpeed} / 存活 ${b.ratings.survivability}%</span>
+              </div>
+            </button>
+          `
+        )
+        .join("");
+
+      return `
+        <div class="branch-class-card" style="--class-accent:${clsMeta.color};">
+          <div class="branch-class-head">
+            <div class="class-identity">
+              ${renderClassPortrait(clsMeta.id, 52)}
+              <div>
+                <h4>${clsMeta.id}專區（${clsMeta.en}）</h4>
+                <span class="branch-class-sub">${clsMeta.attrLabel} • 市佔 ${stats.totalPct.toFixed(1)}% • 共 ${stats.builds.length} 套流派</span>
+              </div>
+            </div>
+            <button type="button" class="btn-gold-sm branch-enter-btn" data-enter-class="${clsMeta.id}">
+              進入${clsMeta.id}排行 →
+            </button>
+          </div>
+          <p class="branch-class-desc">${clsMeta.tagline}</p>
+          <div class="branch-builds-list">${buildsListHtml}</div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const totalBuildsCount = ch.extendedClasses.reduce((sum, name) => sum + getClassStats(name).builds.length, 0);
+
+  gallowsBranchPanel.innerHTML = `
+    <div class="branch-panel-head">
+      <div>
+        <div class="step-badge" style="margin-bottom:6px;">✦ 已選擇流亡者：${ch.label}（${ch.sub}）</div>
+        <h3>${ch.label}延伸職業與熱門流派分支</h3>
+        <p>${ch.attrDesc} — 共延伸出 <strong>${ch.extendedClasses.length}</strong> 大職業、<strong>${totalBuildsCount}</strong> 套 1.0 熱門流派（點擊流派直接看技能天賦，或點擊進入完整職業排行表）</p>
+      </div>
+      <button type="button" class="btn-ghost-sm" id="closeBranchBtn">收合分支 ✕</button>
+    </div>
+    <div class="branch-classes-grid">
+      ${branchCardsHtml}
+    </div>
+  `;
+
+  gallowsBranchPanel.hidden = false;
+
+  gallowsBranchPanel.querySelector("#closeBranchBtn").addEventListener("click", () => {
+    activeGallowsId = null;
+    gallowsBranchPanel.hidden = true;
+    renderGallowsStage();
+  });
+
+  gallowsBranchPanel.querySelectorAll(".branch-enter-btn").forEach((btn) => {
+    btn.addEventListener("click", () => enterClassZone(btn.dataset.enterClass));
+  });
+
+  gallowsBranchPanel.querySelectorAll(".branch-build-item").forEach((btn) => {
+    btn.addEventListener("click", () => openBuildModal(btn.dataset.openBuild));
+  });
+
+  gallowsBranchPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 // ==================== 步驟一：職業專區大廳渲染 ====================
