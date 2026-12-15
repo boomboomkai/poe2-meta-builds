@@ -1,0 +1,23 @@
+{
+  "name": "POE 2 流亡黯道 職業流派百科",
+  "short_name": "POE2 百科",
+  "description": "Path of Exile 2 v1.0 絞刑台互動選角、熱門流派排名、官方互動天賦樹、技能點法與即時遊戲問答",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070a11",
+  "theme_color": "#070a11",
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
