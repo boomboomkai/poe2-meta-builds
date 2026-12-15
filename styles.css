@@ -5067,3 +5067,49 @@ body {
     background-image: none !important;
   }
 }
+
+
+/* ==================== 手機版導覽分頁改為 2x2 四宮格完整顯示（不截斷隱藏） ==================== */
+@media (max-width: 600px) {
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    gap: 6px;
+    padding: 8px 0 6px;
+  }
+
+  .nav-tab {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.78rem !important;
+    padding: 5px 4px !important;
+    border-width: 5px 10px !important;
+    border-image-width: 8px 15px !important;
+  }
+
+  .nav-tab .tab-ornament {
+    font-size: 0.7rem;
+  }
+
+  /* Modal 內部 4 個分頁同步改為 2x2 完整顯示，不藏在右側 */
+  .modal-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-x: visible;
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+
+  .modal-tab-btn {
+    width: 100%;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 0.78rem !important;
+    padding: 5px 4px !important;
+    border-width: 5px 10px !important;
+    border-image-width: 8px 15px !important;
+  }
+}
