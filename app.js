@@ -20,6 +20,12 @@ import {
   renderClassPortrait
 } from "./official-icons.js";
 import { buildSkillRecommendation } from "./skill-guide.js";
+import {
+  QUICK_QUESTIONS,
+  askGameAdvisor,
+  getSavedApiKey,
+  saveApiKey
+} from "./qa-engine.js";
 
 let activeTreeCleanup = null;
 
@@ -75,12 +81,27 @@ const compareModal = document.getElementById("compareModal");
 const compareModalContent = document.getElementById("compareModalContent");
 const closeCompareModalBtn = document.getElementById("closeCompareModalBtn");
 
+const qaQuickList = document.getElementById("qaQuickList");
+const qaMessages = document.getElementById("qaMessages");
+const qaForm = document.getElementById("qaForm");
+const qaInput = document.getElementById("qaInput");
+const qaSubmitBtn = document.getElementById("qaSubmitBtn");
+const qaModeBadge = document.getElementById("qaModeBadge");
+const qaToggleKeyBtn = document.getElementById("qaToggleKeyBtn");
+const qaKeyPanel = document.getElementById("qaKeyPanel");
+const qaApiKeyInput = document.getElementById("qaApiKeyInput");
+const qaSaveKeyBtn = document.getElementById("qaSaveKeyBtn");
+const qaClearKeyBtn = document.getElementById("qaClearKeyBtn");
+const qaClearBtn = document.getElementById("qaClearBtn");
+const floatingQaBtn = document.getElementById("floatingQaBtn");
+
 // ==================== 初始化 ====================
 function init() {
   bindEvents();
   renderClassHub();
   renderAnalytics();
   renderUniquesAndKeystones();
+  initQaPanel();
   updateCompareBar();
   syncStageVisibility();
 }
@@ -187,6 +208,9 @@ function switchView(viewName) {
   viewSections.forEach((sec) => {
     sec.classList.toggle("active", sec.id === `view-${viewName}`);
   });
+  if (floatingQaBtn) {
+    floatingQaBtn.hidden = viewName === "qa";
+  }
 }
 
 /** 同步職業專區大廳 vs 職業流派內頁的顯示狀態 */
@@ -1147,6 +1171,159 @@ function renderUniquesAndKeystones() {
       </div>
     `
   ).join("");
+}
+
+// ==================== 視圖四：遊戲問答顧問 ====================
+function escapeHtml(str = "") {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** 安全地將 **粗體** 轉為 <strong> */
+function formatInlineBold(str = "") {
+  return escapeHtml(str).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+
+function updateQaModeUI() {
+  const hasKey = Boolean(getSavedApiKey());
+  qaModeBadge.textContent = hasKey ? "✦ Gemini AI 連線模式" : "內建即時專家模式";
+  qaModeBadge.classList.toggle("qa-mode-ai", hasKey);
+}
+
+function appendQaWelcome() {
+  qaMessages.innerHTML = `
+    <div class="qa-msg qa-msg-bot">
+      <div class="qa-msg-meta">❖ 瓦爾克拉斯遊戲顧問 • 隨時待命</div>
+      <div class="qa-msg-body">
+        <p>流亡者您好！我是 POE2 v1.0 專屬遊戲顧問。您可以直接詢問我：</p>
+        <ul>
+          <li><strong>任何職業與流派配裝</strong>（例：「決鬥者蓄力斬怎麼連寶石？」「女巫哪套最便宜？」）</li>
+          <li><strong>遊戲核心機制與拓荒疑問</strong>（例：「精魂怎麼撐？」「T15 一直死怎麼辦？」「工匠石開孔順序」）</li>
+          <li><strong>傳奇裝備與天賦基石效果</strong>（例：「巨人之血」「異靈之體」「獵首」「智巧」）</li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+
+async function handleQaSubmit(questionText) {
+  const q = (questionText || "").trim();
+  if (!q) return;
+
+  // 顯示使用者問題氣泡
+  const userEl = document.createElement("div");
+  userEl.className = "qa-msg qa-msg-user";
+  userEl.innerHTML = `
+    <div class="qa-msg-meta">流亡者提問</div>
+    <div class="qa-msg-body">${escapeHtml(q)}</div>
+  `;
+  qaMessages.appendChild(userEl);
+
+  // 顯示思考中提示
+  const loadingEl = document.createElement("div");
+  loadingEl.className = "qa-msg qa-msg-bot";
+  loadingEl.innerHTML = `<div class="qa-msg-body qa-typing">❖ 正在檢索瓦爾克拉斯典籍...</div>`;
+  qaMessages.appendChild(loadingEl);
+  qaMessages.scrollTop = qaMessages.scrollHeight;
+
+  qaSubmitBtn.disabled = true;
+  try {
+    const reply = await askGameAdvisor(q);
+    loadingEl.remove();
+
+    const relatedButtons = (reply.relatedIds || [])
+      .map((id) => BUILDS_DATA.find((b) => b.id === id))
+      .filter(Boolean)
+      .map(
+        (b) => `
+          <button type="button" class="qa-build-jump" data-jump-build="${b.id}">
+            ${renderOfficialSkillIcon(getBuildIconKey(b.id), 24, "small")}
+            <span>${b.ascendancy}・${b.name}</span>
+            <span class="qa-jump-arrow">查看詳情 →</span>
+          </button>
+        `
+      )
+      .join("");
+
+    const botEl = document.createElement("div");
+    botEl.className = "qa-msg qa-msg-bot";
+    botEl.innerHTML = `
+      <div class="qa-msg-meta">❖ ${escapeHtml(reply.source)}</div>
+      <div class="qa-msg-body">
+        ${reply.title ? `<h4 class="qa-reply-title">${escapeHtml(reply.title)}</h4>` : ""}
+        <div class="qa-reply-lines">
+          ${reply.lines.map((line) => `<p>${formatInlineBold(line)}</p>`).join("")}
+        </div>
+        ${relatedButtons ? `<div class="qa-related-builds">${relatedButtons}</div>` : ""}
+      </div>
+    `;
+
+    botEl.querySelectorAll(".qa-build-jump").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openBuildModal(btn.dataset.jumpBuild);
+      });
+    });
+
+    qaMessages.appendChild(botEl);
+    qaMessages.scrollTop = qaMessages.scrollHeight;
+  } finally {
+    qaSubmitBtn.disabled = false;
+  }
+}
+
+function initQaPanel() {
+  // 渲染快捷提問按鈕
+  qaQuickList.innerHTML = QUICK_QUESTIONS.map(
+    (q) => `<button type="button" class="qa-quick-btn" data-q="${escapeHtml(q)}">✦ ${escapeHtml(q)}</button>`
+  ).join("");
+
+  qaQuickList.querySelectorAll(".qa-quick-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      handleQaSubmit(btn.dataset.q);
+    });
+  });
+
+  qaForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = qaInput.value.trim();
+    if (!val) return;
+    qaInput.value = "";
+    handleQaSubmit(val);
+  });
+
+  qaClearBtn.addEventListener("click", appendQaWelcome);
+
+  qaToggleKeyBtn.addEventListener("click", () => {
+    qaKeyPanel.hidden = !qaKeyPanel.hidden;
+    if (!qaKeyPanel.hidden) {
+      qaApiKeyInput.value = getSavedApiKey();
+      qaApiKeyInput.focus();
+    }
+  });
+
+  qaSaveKeyBtn.addEventListener("click", () => {
+    saveApiKey(qaApiKeyInput.value);
+    updateQaModeUI();
+    qaKeyPanel.hidden = true;
+  });
+
+  qaClearKeyBtn.addEventListener("click", () => {
+    qaApiKeyInput.value = "";
+    saveApiKey("");
+    updateQaModeUI();
+  });
+
+  floatingQaBtn.addEventListener("click", () => {
+    switchView("qa");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => qaInput.focus(), 180);
+  });
+
+  updateQaModeUI();
+  appendQaWelcome();
 }
 
 // 啟動應用程式
