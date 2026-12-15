@@ -296,6 +296,9 @@ function renderGallowsStage() {
 
   gallowsHotspots.innerHTML = GALLOWS_CHARACTERS.map((ch) => {
     const isActive = activeGallowsId === ch.id;
+    // 精準計算背景對齊百分比，確保任意螢幕寬度下角色浮出圖層與底圖像素級重合
+    const bgSizeX = (10000 / ch.widthPct).toFixed(4);
+    const bgPosX = ((ch.leftPct / (100 - ch.widthPct)) * 100).toFixed(4);
     return `
       <button
         type="button"
@@ -305,6 +308,11 @@ function renderGallowsStage() {
         aria-label="選擇絞刑台角色：${ch.label}（延伸 ${ch.extendedClasses.join("、")}）"
       >
         <span class="hotspot-beam" aria-hidden="true"></span>
+        <span
+          class="hotspot-popout"
+          aria-hidden="true"
+          style="background-size:${bgSizeX}% 100%; background-position:${bgPosX}% 0%;"
+        ></span>
         <span class="hotspot-tag">
           <strong>${ch.label}</strong>
           <small>${ch.extendedClasses.join(" / ")}</small>
@@ -312,6 +320,12 @@ function renderGallowsStage() {
       </button>
     `;
   }).join("");
+
+  // 若有已選中角色，幫整個舞台加上景深聚焦狀態
+  const stageEl = document.getElementById("gallowsStage");
+  if (stageEl) {
+    stageEl.classList.toggle("has-active", Boolean(activeGallowsId));
+  }
 
   gallowsQuickBar.innerHTML = GALLOWS_CHARACTERS.map((ch) => {
     const isActive = activeGallowsId === ch.id;

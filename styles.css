@@ -3857,6 +3857,13 @@ body {
   object-fit: cover;
   display: block;
   filter: contrast(1.06) brightness(0.95);
+  transition: filter 0.28s ease;
+}
+
+/* 電腦游標移入任一角色，或手機點選任一角色時，壓暗背景凸顯主角浮出景深 */
+.gallows-stage:has(.gallows-hotspot:hover) .gallows-img,
+.gallows-stage.has-active .gallows-img {
+  filter: brightness(0.56) contrast(1.08) saturate(0.82);
 }
 
 .gallows-vignette {
@@ -3875,17 +3882,69 @@ body {
 
 .gallows-hotspot {
   position: absolute;
-  top: 8%;
-  bottom: 10%;
+  top: 0;
+  bottom: 0;
+  padding: 0 0 3.5%;
   background: transparent;
   border: none;
-  padding: 0;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
   outline: none;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gallows-hotspot:hover,
+.gallows-hotspot:focus-visible {
+  z-index: 8;
+}
+
+.gallows-hotspot.active {
+  z-index: 6;
+}
+
+/* 角色 3D 浮出立體圖層（與底圖像素級精準重合，懸停或點選時放大浮起） */
+.hotspot-popout {
+  position: absolute;
+  inset: 0;
+  background-image: url("./assets/gallows-select.jpg");
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1) translateY(0);
+  transform-origin: 50% 62%;
+  -webkit-mask-image: radial-gradient(ellipse 46% 42% at 50% 58%, #000 58%, rgba(0, 0, 0, 0.78) 76%, transparent 96%);
+  mask-image: radial-gradient(ellipse 46% 42% at 50% 58%, #000 58%, rgba(0, 0, 0, 0.78) 76%, transparent 96%);
+  transition:
+    opacity 0.24s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.28s ease;
+  pointer-events: none;
+}
+
+.gallows-hotspot:hover .hotspot-popout,
+.gallows-hotspot:focus-visible .hotspot-popout,
+.gallows-hotspot.active .hotspot-popout {
+  opacity: 1;
+  transform: scale(1.14) translateY(-10px);
+  filter:
+    brightness(1.22)
+    contrast(1.08)
+    saturate(1.12)
+    drop-shadow(0 0 18px rgba(255, 206, 112, 0.58))
+    drop-shadow(0 14px 20px rgba(0, 0, 0, 0.92));
+}
+
+.gallows-hotspot.active .hotspot-popout {
+  transform: scale(1.16) translateY(-12px);
+  filter:
+    brightness(1.26)
+    contrast(1.1)
+    saturate(1.15)
+    drop-shadow(0 0 22px rgba(255, 212, 120, 0.72))
+    drop-shadow(0 16px 24px rgba(0, 0, 0, 0.95));
 }
 
 /* 角色身上垂直聚光燈柱 */
