@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="bronzeOuter" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f2cf88"/>
+      <stop offset="28%" stop-color="#b88442"/>
+      <stop offset="65%" stop-color="#6e4b22"/>
+      <stop offset="100%" stop-color="#c9954c"/>
+    </linearGradient>
+    <linearGradient id="steelBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c4c66"/>
+      <stop offset="50%" stop-color="#1a2436"/>
+      <stop offset="100%" stop-color="#0b101a"/>
+    </linearGradient>
+    <linearGradient id="panelFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141c2c" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#0a0e17" stop-opacity="0.98"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 內部暗鋼石板底 -->
+  <path d="M12,4 L108,4 L116,12 L116,108 L108,116 L12,116 L4,108 L4,12 Z" fill="url(#panelFill)"/>
+
+  <!-- 鍛鐵斜角外溝槽 -->
+  <path d="M12,3 L108,3 L117,12 L117,108 L108,117 L12,117 L3,108 L3,12 Z" fill="none" stroke="url(#steelBevel)" stroke-width="5"/>
+  <!-- 外層鑄金雕邊 -->
+  <path d="M12,2.5 L108,2.5 L117.5,12 L117.5,108 L108,117.5 L12,117.5 L2.5,108 L2.5,12 Z" fill="none" stroke="url(#bronzeOuter)" stroke-width="2"/>
+  <!-- 內層凹刻金線 -->
+  <path d="M15,8 L105,8 L112,15 L112,105 L105,112 L15,112 L8,105 L8,15 Z" fill="none" stroke="#805b2d" stroke-opacity="0.72" stroke-width="1.2"/>
+
+  <!-- 左上哥德鍛金雕花包角 + 鉚釘 -->
+  <g fill="url(#bronzeOuter)" stroke="#1b140c" stroke-width="0.7">
+    <path d="M2,12 L12,2 L28,2 L24,6 L14,6 L6,14 L6,24 L2,28 Z"/>
+    <path d="M9,14 L14,9 L21,9 L17,13 L13,17 L9,21 Z" fill="#f7dca0"/>
+    <circle cx="13" cy="13" r="2.2" fill="#fff0c4"/>
+  </g>
+
+  <!-- 右上哥德鍛金雕花包角 -->
+  <g transform="translate(120,0) scale(-1,1)" fill="url(#bronzeOuter)" stroke="#1b140c" stroke-width="0.7">
+    <path d="M2,12 L12,2 L28,2 L24,6 L14,6 L6,14 L6,24 L2,28 Z"/>
+    <path d="M9,14 L14,9 L21,9 L17,13 L13,17 L9,21 Z" fill="#f7dca0"/>
+    <circle cx="13" cy="13" r="2.2" fill="#fff0c4"/>
+  </g>
+
+  <!-- 左下哥德鍛金雕花包角 -->
+  <g transform="translate(0,120) scale(1,-1)" fill="url(#bronzeOuter)" stroke="#1b140c" stroke-width="0.7">
+    <path d="M2,12 L12,2 L28,2 L24,6 L14,6 L6,14 L6,24 L2,28 Z"/>
+    <path d="M9,14 L14,9 L21,9 L17,13 L13,17 L9,21 Z" fill="#d9a152"/>
+    <circle cx="13" cy="13" r="2.2" fill="#f5d28c"/>
+  </g>
+
+  <!-- 右下哥德鍛金雕花包角 -->
+  <g transform="translate(120,120) scale(-1,-1)" fill="url(#bronzeOuter)" stroke="#1b140c" stroke-width="0.7">
+    <path d="M2,12 L12,2 L28,2 L24,6 L14,6 L6,14 L6,24 L2,28 Z"/>
+    <path d="M9,14 L14,9 L21,9 L17,13 L13,17 L9,21 Z" fill="#d9a152"/>
+    <circle cx="13" cy="13" r="2.2" fill="#f5d28c"/>
+  </g>
+
+  <!-- 四邊中央微浮雕裝飾菱點 -->
+  <polygon points="60,1 65,5.5 60,10 55,5.5" fill="#f2cf88" stroke="#2c1d0c" stroke-width="0.8"/>
+  <polygon points="60,110 65,114.5 60,119 55,114.5" fill="#c9954c" stroke="#2c1d0c" stroke-width="0.8"/>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="48" viewBox="0 0 160 48">
+  <defs>
+    <linearGradient id="btnMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2c3d59"/>
+      <stop offset="48%" stop-color="#182336"/>
+      <stop offset="100%" stop-color="#0d1421"/>
+    </linearGradient>
+    <linearGradient id="btnGold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f6d590"/>
+      <stop offset="50%" stop-color="#b8833e"/>
+      <stop offset="100%" stop-color="#6b481d"/>
+    </linearGradient>
+    <radialGradient id="emberGlow" cx="50%" cy="100%" r="70%">
+      <stop offset="0%" stop-color="#e8742e" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#e8742e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- POE2 遊戲內雙尖矛頭立體按鈕主體 -->
+  <path d="M16,4 L144,4 L156,24 L144,44 L16,44 L4,24 Z" fill="url(#btnMetal)"/>
+  <path d="M16,4 L144,4 L156,24 L144,44 L16,44 L4,24 Z" fill="url(#emberGlow)"/>
+
+  <!-- 內凹金屬光澤邊 -->
+  <path d="M18,7.5 L142,7.5 L151.5,24 L142,40.5 L18,40.5 L8.5,24 Z" fill="none" stroke="#4f678c" stroke-opacity="0.55" stroke-width="1.2"/>
+
+  <!-- 外層重鑄古銅金框 -->
+  <path d="M16,3.5 L144,3.5 L156.5,24 L144,44.5 L16,44.5 L3.5,24 Z" fill="none" stroke="url(#btnGold)" stroke-width="2.4"/>
+
+  <!-- 左右鍛鐵雕花箭頭包頭 + 鉚釘 -->
+  <path d="M3,24 L15,3 L26,3 L19,8 L14,8 L8,24 L14,40 L19,40 L26,45 L15,45 Z" fill="url(#btnGold)" stroke="#1b130a" stroke-width="0.8"/>
+  <polygon points="15,19 20,24 15,29 10,24" fill="#ffe4a3" stroke="#36220c" stroke-width="0.9"/>
+
+  <g transform="translate(160,0) scale(-1,1)">
+    <path d="M3,24 L15,3 L26,3 L19,8 L14,8 L8,24 L14,40 L19,40 L26,45 L15,45 Z" fill="url(#btnGold)" stroke="#1b130a" stroke-width="0.8"/>
+    <polygon points="15,19 20,24 15,29 10,24" fill="#ffe4a3" stroke="#36220c" stroke-width="0.9"/>
+  </g>
+</svg>

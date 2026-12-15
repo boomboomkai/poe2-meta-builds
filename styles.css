@@ -4850,3 +4850,220 @@ body {
     white-space: normal;
   }
 }
+
+
+/* ==========================================================================
+   POE 2 真實遊戲風格 9-Slice 哥德鍛金雕花外框與立體按鈕（告別單調線條）
+   ========================================================================== */
+
+/* 1. 全站主要外框與卡片：套用 9-Slice 哥德鍛金雕花面板框（panel-frame.svg） */
+.class-hub-card,
+.class-banner,
+.filter-panel,
+.panel-card,
+.builds-table-wrap,
+.modal-container,
+.gallows-branch-panel,
+.skill-block,
+.gear-slot-card,
+.stat-item-card,
+.branch-class-card,
+.stage-guide-card {
+  border-style: solid;
+  border-width: 14px;
+  border-color: transparent;
+  border-image-source: url("./assets/ui/panel-frame.svg");
+  border-image-slice: 32 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch;
+  background: transparent !important;
+  background-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.82);
+}
+
+/* 內層子卡片使用較精巧的雕花邊寬，避免擠壓內容 */
+.skill-block,
+.gear-slot-card,
+.stat-item-card,
+.branch-class-card,
+.stage-guide-card {
+  border-width: 9px;
+  border-image-width: 18px;
+}
+
+.class-hub-card {
+  padding: 12px 14px;
+}
+
+.class-hub-card:hover {
+  filter: brightness(1.09) drop-shadow(0 0 14px rgba(235, 162, 72, 0.28));
+}
+
+.gallows-frame {
+  border-style: solid;
+  border-width: 12px;
+  border-color: transparent;
+  border-image-source: url("./assets/ui/panel-frame.svg");
+  border-image-slice: 32 fill;
+  border-image-width: 22px;
+  border-image-repeat: stretch;
+  border-radius: 0;
+  padding: 0;
+}
+
+/* 2. 全站所有主要操作按鈕與徽章：套用 POE2 雙尖矛頭鍛金雕花按鈕（btn-ornate.svg） */
+.btn-outline-gold,
+.btn-back-hub,
+.btn-gold-sm,
+.tree-btn,
+.floating-qa-btn,
+.brand-badge,
+.step-badge,
+.yt-row-btn,
+.compare-checkbox-btn,
+.btn-ghost-sm {
+  clip-path: none !important;
+  border-radius: 0 !important;
+  border-style: solid !important;
+  border-width: 6px 18px !important;
+  border-color: transparent !important;
+  border-image-source: url("./assets/ui/btn-ornate.svg") !important;
+  border-image-slice: 14 28 14 28 fill !important;
+  border-image-width: 12px 24px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)) !important;
+  padding: 4px 10px !important;
+  color: #f6e2b8;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  transition: transform 0.14s ease, filter 0.2s ease, color 0.16s ease;
+}
+
+.btn-outline-gold:hover,
+.btn-back-hub:hover,
+.btn-gold-sm:not(:disabled):hover,
+.tree-btn:hover,
+.floating-qa-btn:hover,
+.yt-row-btn:hover,
+.compare-checkbox-btn:hover,
+.compare-checkbox-btn.active,
+.btn-ghost-sm:hover {
+  border-image-source: url("./assets/ui/btn-ornate-active.svg") !important;
+  color: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(242, 148, 58, 0.42)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.9)) !important;
+}
+
+.brand-badge::before,
+.brand-badge::after,
+.step-badge::before,
+.step-badge::after {
+  display: none;
+}
+
+.brand-badge,
+.step-badge {
+  border-image-source: url("./assets/ui/btn-ornate-active.svg") !important;
+  padding: 2px 10px !important;
+}
+
+/* 3. 導覽分頁、職業頭像按鈕、昇華快選、快捷提問、延伸流派按鈕同步遊戲化雕花框 */
+.nav-tab,
+.modal-tab-btn,
+.asc-pill-btn,
+.qa-quick-btn,
+.gallows-quick-btn,
+.quick-class-btn,
+.branch-build-item {
+  clip-path: none !important;
+  border-radius: 0 !important;
+  border-style: solid !important;
+  border-width: 6px 14px !important;
+  border-color: transparent !important;
+  border-image-source: url("./assets/ui/btn-ornate.svg") !important;
+  border-image-slice: 14 28 14 28 fill !important;
+  border-image-width: 10px 20px !important;
+  border-image-repeat: stretch !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.8)) !important;
+  padding: 5px 8px !important;
+  color: #c2cedf;
+}
+
+.nav-tab:hover,
+.nav-tab.active,
+.modal-tab-btn:hover,
+.modal-tab-btn.active,
+.asc-pill-btn:hover,
+.asc-pill-btn.active,
+.qa-quick-btn:hover,
+.gallows-quick-btn:hover,
+.gallows-quick-btn.active,
+.quick-class-btn:hover,
+.quick-class-btn.active,
+.branch-build-item:hover {
+  border-image-source: url("./assets/ui/btn-ornate-active.svg") !important;
+  color: #fff3d4;
+  filter: drop-shadow(0 0 10px rgba(242, 148, 58, 0.36)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.88)) !important;
+}
+
+.nav-tab.active::after {
+  display: none;
+}
+
+/* 絞刑台頭像按鈕與職業快選按鈕改用正方形雕花面板框更美觀 */
+.gallows-quick-btn,
+.quick-class-btn {
+  border-width: 8px !important;
+  border-image-source: url("./assets/ui/panel-frame.svg") !important;
+  border-image-slice: 32 fill !important;
+  border-image-width: 14px !important;
+  padding: 4px 2px !important;
+}
+
+.gallows-quick-btn.active,
+.gallows-quick-btn:hover,
+.quick-class-btn.active,
+.quick-class-btn:hover {
+  border-image-source: url("./assets/ui/panel-frame.svg") !important;
+  filter: brightness(1.18) drop-shadow(0 0 10px rgba(245, 168, 72, 0.45)) !important;
+}
+
+/* 4. 手機版專屬：絞刑台圖片上完全不顯示文字標籤，保持純淨電影畫面 */
+@media (max-width: 600px) {
+  .gallows-stage .hotspot-tag {
+    display: none !important;
+  }
+
+  .class-hub-card,
+  .class-banner,
+  .filter-panel,
+  .panel-card,
+  .modal-container,
+  .gallows-branch-panel {
+    border-width: 10px;
+    border-image-width: 18px;
+  }
+
+  .builds-table-wrap {
+    border: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+  }
+
+  .builds-table tbody tr {
+    border-style: solid !important;
+    border-width: 10px !important;
+    border-color: transparent !important;
+    border-image-source: url("./assets/ui/panel-frame.svg") !important;
+    border-image-slice: 32 fill !important;
+    border-image-width: 18px !important;
+    border-image-repeat: stretch !important;
+    background: transparent !important;
+    background-image: none !important;
+  }
+}

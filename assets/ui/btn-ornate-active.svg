@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="48" viewBox="0 0 160 48">
+  <defs>
+    <linearGradient id="btnMetalHi" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3c5073"/>
+      <stop offset="48%" stop-color="#22304a"/>
+      <stop offset="100%" stop-color="#131c2e"/>
+    </linearGradient>
+    <linearGradient id="btnGoldHi" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c4"/>
+      <stop offset="48%" stop-color="#e8b25a"/>
+      <stop offset="100%" stop-color="#a86d28"/>
+    </linearGradient>
+    <radialGradient id="emberGlowHi" cx="50%" cy="95%" r="78%">
+      <stop offset="0%" stop-color="#ff8a38" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#ff8a38" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <path d="M16,4 L144,4 L156,24 L144,44 L16,44 L4,24 Z" fill="url(#btnMetalHi)"/>
+  <path d="M16,4 L144,4 L156,24 L144,44 L16,44 L4,24 Z" fill="url(#emberGlowHi)"/>
+  <path d="M18,7.5 L142,7.5 L151.5,24 L142,40.5 L18,40.5 L8.5,24 Z" fill="none" stroke="#ffda8f" stroke-opacity="0.65" stroke-width="1.3"/>
+  <path d="M16,3.5 L144,3.5 L156.5,24 L144,44.5 L16,44.5 L3.5,24 Z" fill="none" stroke="url(#btnGoldHi)" stroke-width="2.6"/>
+
+  <path d="M3,24 L15,3 L26,3 L19,8 L14,8 L8,24 L14,40 L19,40 L26,45 L15,45 Z" fill="url(#btnGoldHi)" stroke="#241608" stroke-width="0.8"/>
+  <polygon points="15,19 20,24 15,29 10,24" fill="#fff6d6" stroke="#592e0c" stroke-width="0.9"/>
+
+  <g transform="translate(160,0) scale(-1,1)">
+    <path d="M3,24 L15,3 L26,3 L19,8 L14,8 L8,24 L14,40 L19,40 L26,45 L15,45 Z" fill="url(#btnGoldHi)" stroke="#241608" stroke-width="0.8"/>
+    <polygon points="15,19 20,24 15,29 10,24" fill="#fff6d6" stroke="#592e0c" stroke-width="0.9"/>
+  </g>
+</svg>
