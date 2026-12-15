@@ -58,25 +58,25 @@ const gallowsHotspots = document.getElementById("gallowsHotspots");
 const gallowsQuickBar = document.getElementById("gallowsQuickBar");
 const gallowsBranchPanel = document.getElementById("gallowsBranchPanel");
 
-/** POE2 絞刑台 6 位流亡者精準熱區與延伸職業對照表 */
+/** POE2 絞刑台 6 位流亡者精準熱區與延伸職業對照表（依高清圖真實站位由左至右） */
 const GALLOWS_CHARACTERS = [
   {
-    id: "witch",
-    label: "女巫",
-    sub: "智慧起點",
-    attrDesc: "純智慧 • 召喚 / 混沌 / 鮮血",
-    leftPct: 14.2,
-    widthPct: 11.4,
-    primaryClass: "女巫",
-    extendedClasses: ["女巫", "女術者"]
+    id: "sorceress",
+    label: "女術者",
+    sub: "元素起點",
+    attrDesc: "元素與自然法系 • 冰火雷精靈 / 先知圖騰",
+    leftPct: 20.6,
+    widthPct: 9.4,
+    primaryClass: "女術者",
+    extendedClasses: ["女術者", "德魯伊"]
   },
   {
     id: "warrior",
     label: "戰士",
     sub: "力量起點",
-    attrDesc: "力量系 • 重擊 / 圖騰 / 自然變身",
-    leftPct: 26.0,
-    widthPct: 12.6,
+    attrDesc: "力量系 • 重擊 / 先祖圖騰 / 熊靈變身",
+    leftPct: 30.8,
+    widthPct: 10.2,
     primaryClass: "戰士",
     extendedClasses: ["戰士", "德魯伊"]
   },
@@ -84,29 +84,29 @@ const GALLOWS_CHARACTERS = [
     id: "ranger",
     label: "遊俠",
     sub: "敏捷起點",
-    attrDesc: "純敏捷 • 元素弓 / 劇毒 / 長矛",
-    leftPct: 39.2,
-    widthPct: 10.6,
+    attrDesc: "純敏捷 • 元素弓 / 劇毒 / 閃電長矛",
+    leftPct: 41.4,
+    widthPct: 8.8,
     primaryClass: "遊俠",
     extendedClasses: ["遊俠", "女獵人"]
   },
   {
-    id: "sorceress",
-    label: "女術者",
-    sub: "元素起點",
-    attrDesc: "元素與自然法系 • 冰火雷 / 先知圖騰",
-    leftPct: 51.0,
-    widthPct: 10.8,
-    primaryClass: "女術者",
-    extendedClasses: ["女術者", "德魯伊"]
+    id: "witch",
+    label: "女巫",
+    sub: "智慧起點",
+    attrDesc: "純智慧 • 獄火召喚 / 混沌巫妖 / 鮮血法師",
+    leftPct: 51.4,
+    widthPct: 8.8,
+    primaryClass: "女巫",
+    extendedClasses: ["女巫", "女術者"]
   },
   {
     id: "mercenary",
     label: "傭兵",
     sub: "力敏起點",
-    attrDesc: "力量 / 敏捷 • 十字弓 / 雙手劍決鬥",
-    leftPct: 62.8,
-    widthPct: 11.6,
+    attrDesc: "力量 / 敏捷 • 十字弓 / 雙手劍決鬥者",
+    leftPct: 61.0,
+    widthPct: 9.4,
     primaryClass: "傭兵",
     extendedClasses: ["傭兵", "決鬥者"]
   },
@@ -114,9 +114,9 @@ const GALLOWS_CHARACTERS = [
     id: "monk",
     label: "僧侶",
     sub: "敏智起點",
-    attrDesc: "敏捷 / 智慧 • 細杖連招 / 陷阱刺客",
-    leftPct: 74.8,
-    widthPct: 11.2,
+    attrDesc: "敏捷 / 智慧 • 細杖連招 / 陷阱暗影刺客",
+    leftPct: 70.8,
+    widthPct: 9.2,
     primaryClass: "僧侶",
     extendedClasses: ["僧侶", "暗影刺客"]
   }

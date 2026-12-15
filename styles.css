@@ -3845,7 +3845,7 @@ body {
 .gallows-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 576 / 267;
+  aspect-ratio: 1180 / 431;
   max-height: 490px;
   overflow: hidden;
   background: #070606;
