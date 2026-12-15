@@ -3487,15 +3487,22 @@ body {
 /* ==================== POE2 遊戲問答顧問介面 ==================== */
 .qa-layout {
   display: grid;
-  grid-template-columns: 310px 1fr;
+  grid-template-columns: 310px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
+}
+
+.qa-sidebar,
+.qa-main {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .qa-quick-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  max-width: 100%;
 }
 
 .qa-quick-btn {
