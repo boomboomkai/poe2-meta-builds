@@ -19,6 +19,7 @@ import {
   renderOfficialSkillIcon,
   renderClassPortrait
 } from "./official-icons.js";
+import { buildSkillRecommendation } from "./skill-guide.js";
 
 let activeTreeCleanup = null;
 
@@ -647,6 +648,7 @@ function openBuildModal(buildId) {
   const b = BUILDS_DATA.find((item) => item.id === buildId);
   if (!b) return;
   const video = BUILD_VIDEOS[b.id];
+  const skillGuide = buildSkillRecommendation(b);
 
   modalContent.innerHTML = `
     <div class="modal-hero">
@@ -678,38 +680,92 @@ function openBuildModal(buildId) {
     </div>
 
     <div class="modal-tabs" role="tablist">
-      <button class="modal-tab-btn active" data-mtab="skills">❖ 技能寶石連線</button>
+      <button class="modal-tab-btn active" data-mtab="skills">❖ 技能點法推薦與連線</button>
       <button class="modal-tab-btn" data-mtab="passives">❖ 天賦與昇華點法</button>
       <button class="modal-tab-btn" data-mtab="gear">❖ 裝備與詞綴搭配</button>
       <button class="modal-tab-btn" data-mtab="review">❖ 優缺點與防禦機制</button>
     </div>
 
-    <!-- 分頁 1：技能寶石 -->
+    <!-- 分頁 1：技能點法推薦與寶石連線 -->
     <div class="modal-tab-panel active" id="mtab-skills">
+      <!-- 分階段技能點法推薦 -->
+      <div class="skill-block">
+        <div class="skill-block-title">
+          <h4>❖ 分階段技能點法推薦（拓荒 → 轉型 → 終局）</h4>
+          <span class="tag-gold">開孔與練等路線</span>
+        </div>
+        <div class="stage-guide-grid">
+          ${skillGuide.stages
+            .map(
+              (st, idx) => `
+              <div class="stage-guide-card">
+                <div class="stage-head">
+                  <span class="stage-num">0${idx + 1}</span>
+                  <div>
+                    <strong>${st.phase}</strong>
+                    <span class="stage-lv">${st.level}</span>
+                  </div>
+                </div>
+                <div class="stage-row"><span class="stage-label">技能配置：</span>${st.skillSetup}</div>
+                <div class="stage-row"><span class="stage-label">推薦輔助：</span><span class="gold-text">${st.links}</span></div>
+                <div class="stage-row"><span class="stage-label">天賦重點：</span>${st.passiveFocus}</div>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      <!-- 實戰技能施放循環與升級優先級 -->
+      <div class="skill-block">
+        <div class="skill-block-title">
+          <h4>❖ 實戰技能連招循環 & 升級順序</h4>
+        </div>
+        <div class="rotation-steps">
+          ${skillGuide.rotation
+            .map(
+              (step, idx) => `
+              <div class="rotation-step">
+                <span class="rot-badge">步驟 ${idx + 1}</span>
+                <p>${step}</p>
+              </div>
+            `
+            )
+            .join("")}
+        </div>
+        <div class="priority-notes">
+          <div><strong class="gold-text">寶石升級優先級：</strong>${skillGuide.gemPriority}</div>
+          <div><strong class="gold-text">精魂保留建議：</strong>${skillGuide.spiritTip}</div>
+        </div>
+      </div>
+
+      <!-- 核心主技能與工匠石開孔順序 -->
       <div class="skill-block">
         <div class="skill-block-title">
           <div class="skill-title-with-icon">
             ${renderOfficialSkillIcon(getBuildIconKey(b.id), 48, "keystone")}
             <h4>核心主技能：${zhOnly(b.mainSkill.name)}</h4>
           </div>
-          <span class="tag-gold">終局 5 連輔助寶石採納率</span>
+          <span class="tag-gold">工匠石開孔建議順序 & 採納率</span>
         </div>
         <div class="support-list">
           ${b.mainSkill.supports
-            .map(
-              (s) => `
-              <div class="support-item">
-                <div class="support-top">
-                  <span class="support-name-wrap">
-                    ${renderOfficialSkillIcon(guessIconKeyByText(s.name), 32, "small")}
-                    <span>${zhOnly(s.name)}</span>
-                  </span>
-                  <strong class="gold-text">${s.adopt}%</strong>
+            .map((s, idx) => {
+              const ord = skillGuide.socketOrder[idx];
+              return `
+                <div class="support-item">
+                  <div class="socket-order-tag">第 ${idx + 1} 孔 • ${ord ? ord.orb : ""}</div>
+                  <div class="support-top">
+                    <span class="support-name-wrap">
+                      ${renderOfficialSkillIcon(guessIconKeyByText(s.name), 32, "small")}
+                      <span>${zhOnly(s.name)}</span>
+                    </span>
+                    <strong class="gold-text">${s.adopt}%</strong>
+                  </div>
+                  <div class="rating-bar"><div class="rating-fill" style="width:${s.adopt}%"></div></div>
                 </div>
-                <div class="rating-bar"><div class="rating-fill" style="width:${s.adopt}%"></div></div>
-              </div>
-            `
-            )
+              `;
+            })
             .join("")}
         </div>
       </div>
