@@ -11,7 +11,9 @@ import {
   BUILDS_DATA,
   BUILD_VIDEOS,
   OFFICIAL_NEWS,
-  RELEASE_NOTES_DIFF
+  RELEASE_NOTES_DIFF,
+  STARTER_WEAPON_PICKS,
+  STARTER_QUICK_GUIDE
 } from "./data.js";
 import { mountPassiveTreeViewer } from "./tree-viewer.js";
 import {
@@ -56,6 +58,9 @@ const viewSections = document.querySelectorAll(".view-section");
 const classHubStage = document.getElementById("classHubStage");
 const classHubGrid = document.getElementById("classHubGrid");
 const viewAllBuildsBtn = document.getElementById("viewAllBuildsBtn");
+const jumpStarterWeaponBtn = document.getElementById("jumpStarterWeaponBtn");
+const starterWeaponGrid = document.getElementById("starterWeaponGrid");
+const starterQuickGuide = document.getElementById("starterQuickGuide");
 const gallowsHotspots = document.getElementById("gallowsHotspots");
 const gallowsQuickBar = document.getElementById("gallowsQuickBar");
 const gallowsBranchPanel = document.getElementById("gallowsBranchPanel");
@@ -184,6 +189,7 @@ function init() {
   initOfficialNewsStrip();
   renderGallowsStage();
   renderClassHub();
+  renderStarterWeaponGuide();
   renderAnalytics();
   renderUniquesAndKeystones();
   initQaPanel();
@@ -204,6 +210,14 @@ function bindEvents() {
   viewAllBuildsBtn.addEventListener("click", () => {
     enterClassZone("ALL");
   });
+
+  // 快速捲動至「流派優先武器與前期技能搭配」區塊
+  if (jumpStarterWeaponBtn) {
+    jumpStarterWeaponBtn.addEventListener("click", () => {
+      const target = document.getElementById("starterWeaponGuide");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
 
   // 返回職業專區大廳
   backToHubBtn.addEventListener("click", () => {
@@ -1686,6 +1700,114 @@ function openReleaseNotesModal(initialTab = "news") {
 
   releaseNotesModal.hidden = false;
   document.body.style.overflow = "hidden";
+}
+
+// ==================== 新手拓荒精選：流派 × 優先武器與前期必點技能 ====================
+function renderStarterWeaponGuide() {
+  if (!starterWeaponGrid || !starterQuickGuide) return;
+
+  starterWeaponGrid.innerHTML = STARTER_WEAPON_PICKS.map((item) => {
+    const clsMeta = CLASSES_META.find((c) => c.name === item.baseClass);
+    const clsColor = clsMeta ? clsMeta.color : "#e8be74";
+    const portraitHtml = renderClassPortrait(item.baseClass, 54);
+    const stepsHtml = item.earlySteps
+      .map(
+        (step, idx) => `
+          <li>
+            <span class="sw-step-num">${idx + 1}</span>
+            <span>${step}</span>
+          </li>
+        `
+      )
+      .join("");
+    const supportsHtml = item.coreSupports
+      .map(
+        (sup) =>
+          `<span class="sw-gem-pill sw-gem-${sup.color}">${sup.name}</span>`
+      )
+      .join("");
+
+    return `
+      <article class="starter-weapon-card tone-${item.badgeTone}" data-build-id="${item.buildId}">
+        <div class="sw-card-top">
+          <span class="sw-badge">${item.badge}</span>
+        </div>
+
+        <div class="sw-card-head">
+          <div class="sw-portrait-wrap" style="--cls-accent:${clsColor};">
+            ${portraitHtml}
+          </div>
+          <div class="sw-head-meta">
+            <div class="sw-class-line">${item.baseClass} → <strong>${item.ascendancy}</strong></div>
+            <h3 class="sw-build-title">${item.buildTitle}</h3>
+          </div>
+        </div>
+
+        <div class="sw-weapon-box">
+          <div class="sw-weapon-label">⚔ 優先武器</div>
+          <div class="sw-weapon-name">${item.weaponType}</div>
+          <div class="sw-weapon-focus">${item.weaponFocus}</div>
+        </div>
+
+        <div class="sw-block">
+          <div class="sw-block-title">❖ 前期先點技能（Lv. 1 – 40）</div>
+          <ol class="sw-step-list">${stepsHtml}</ol>
+        </div>
+
+        <div class="sw-block">
+          <div class="sw-block-title">❖ 核心輔助寶石先連</div>
+          <div class="sw-gem-row">${supportsHtml}</div>
+        </div>
+
+        <p class="sw-reason">${item.reason}</p>
+
+        <div class="sw-card-foot">
+          <button type="button" class="btn-outline-gold sw-detail-btn" data-open-build="${item.buildId}">
+            查看完整三階段點法與天賦樹 →
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  // 卡片內「查看完整三階段點法」點擊事件
+  starterWeaponGrid.querySelectorAll("[data-open-build]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openBuildModal(btn.dataset.openBuild);
+    });
+  });
+
+  // 渲染底部「快速挑選指南」
+  starterQuickGuide.innerHTML = `
+    <div class="sqg-head">
+      <span class="sqg-title">✦ 一分鐘快速挑選指南</span>
+      <span class="sqg-sub">點選流派標籤直接檢視完整裝備與技能點法</span>
+    </div>
+    <div class="sqg-list">
+      ${STARTER_QUICK_GUIDE.map(
+        (row) => `
+          <div class="sqg-row">
+            <span class="sqg-label">${row.label}</span>
+            <div class="sqg-picks">
+              ${row.picks
+                .map(
+                  (p) =>
+                    `<button type="button" class="sqg-pick-btn" data-open-build="${p.buildId}">${p.text} ↗</button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+      ).join("")}
+    </div>
+  `;
+
+  starterQuickGuide.querySelectorAll("[data-open-build]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openBuildModal(btn.dataset.openBuild);
+    });
+  });
 }
 
 // 啟動應用程式

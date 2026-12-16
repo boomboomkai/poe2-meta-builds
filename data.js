@@ -1848,3 +1848,147 @@ export const RELEASE_NOTES_DIFF = [
     after: "1.0 正式版：新增「死亡回顧（Death Recap）」詳細列出致死傷害來源、護符插槽擴增至 6 格、重製 75 點異界天賦樹、新增原生 macOS 客戶端並全面轉為免費遊玩。"
   }
 ];
+
+/**
+ * 新手拓荒精選：熱門流派 × 優先武器與前期必點技能搭配
+ */
+export const STARTER_WEAPON_PICKS = [
+  {
+    id: "pick-duelist-greatsword",
+    buildId: "master-at-arms-charged-slash",
+    badge: "近戰開荒首選 • 天梯最熱門",
+    badgeTone: "ember",
+    baseClass: "決鬥者",
+    ascendancy: "兵器大師",
+    buildTitle: "蓄力斬旋風雙手劍",
+    weaponType: "雙手劍",
+    weaponFocus: "優先挑高物理點傷、百分比物理傷害與攻擊速度",
+    earlySteps: [
+      "開局先點「順劈斬」清怪，中期換「雙手旋風斬」過渡",
+      "解鎖後主點「蓄力斬」，搭配躍擊機動走位"
+    ],
+    coreSupports: [
+      { name: "殘暴 II", color: "str" },
+      { name: "快速攻擊 II", color: "dex" },
+      { name: "近戰物理傷害", color: "str" },
+      { name: "範圍擴大", color: "int" }
+    ],
+    reason: "手感紮實、清圖與打王兼備，「武器專精」昇華提供最直接的武器增傷。"
+  },
+  {
+    id: "pick-mercenary-crossbow",
+    buildId: "tactician-stormblast-crossbow",
+    badge: "遠程射擊爽刷 • 清圖極快",
+    badgeTone: "gold",
+    baseClass: "傭兵",
+    ascendancy: "戰術家",
+    buildTitle: "風暴爆裂矢支援火力十字弓",
+    weaponType: "十字弓",
+    weaponFocus: "優先挑物理／閃電點傷、裝填速度與元素傷害",
+    earlySteps: [
+      "開局先用「穿甲矢 ＋ 高爆榴彈」順暢推過第一章",
+      "解鎖後改「電流碎片」清小怪＋「風暴爆裂矢」引爆打王"
+    ],
+    coreSupports: [
+      { name: "閃電協調", color: "int" },
+      { name: "元素武裝", color: "str" },
+      { name: "快速裝填", color: "dex" },
+      { name: "感電增幅", color: "int" }
+    ],
+    reason: "走位射擊流暢度高，靠感電與爆裂連鎖從劇情一路平推至異界。"
+  },
+  {
+    id: "pick-shadow-trap",
+    buildId: "infiltrator-freezing-trap",
+    badge: "零裝備門檻 • 最省錢最安全",
+    badgeTone: "frost",
+    baseClass: "暗影刺客",
+    ascendancy: "滲透者",
+    buildTitle: "冰凍與震盪雙陷阱",
+    weaponType: "法杖 / 匕首 ＋ 聚能器（或盾牌）",
+    weaponFocus: "不吃武器白字攻擊，優先挑「＋冰冷／法術技能等級」",
+    earlySteps: [
+      "第一章先點「飛鏢陷阱」過渡，免貼臉輸出",
+      "第二章起主點「冰凍陷阱」控場，搭配「震盪陷阱」爆發打王"
+    ],
+    coreSupports: [
+      { name: "冰霜協調", color: "int" },
+      { name: "多重陷阱", color: "dex" },
+      { name: "受控破壞", color: "int" },
+      { name: "急凍", color: "dex" }
+    ],
+    reason: "只吃寶石等級不吃裝備，丟完陷阱即可專心閃招，新手最不易卡關。"
+  },
+  {
+    id: "pick-witch-sceptre",
+    buildId: "infernalist-raging-spirits",
+    badge: "最安逸省心 • 生存壓力最低",
+    badgeTone: "flame",
+    baseClass: "女巫",
+    ascendancy: "獄火師",
+    buildTitle: "憤怒狂靈幽魂召喚",
+    weaponType: "權杖 ＋ 盾牌 / 聚能器",
+    weaponFocus: "務必挑「增加精魂上限」與「召喚物技能等級 ＋1／＋2」",
+    earlySteps: [
+      "第一章先點「骷髏縱火者」＋「火牆」建立前排火力",
+      "精魂技能開啟「憤怒狂靈」，施放火牆即可自動召喚狂靈圍毆"
+    ],
+    coreSupports: [
+      { name: "召喚物傷害", color: "int" },
+      { name: "火焰注入", color: "str" },
+      { name: "多重打擊", color: "dex" },
+      { name: "地獄軍團", color: "int" }
+    ],
+    reason: "不用盯著頭目貼身輸出，從第一章一路安逸推到終局異界地圖。"
+  },
+  {
+    id: "pick-monk-quarterstaff",
+    buildId: "martial-artist-whirling-assault",
+    badge: "高速連招打擊感 • 敲鐘爆發",
+    badgeTone: "storm",
+    baseClass: "僧侶",
+    ascendancy: "武術家",
+    buildTitle: "迴旋襲擊墜落雷霆武聖",
+    weaponType: "長細杖（Quarterstaff）",
+    weaponFocus: "優先挑高物理／閃電點傷、攻速與基礎暴擊率",
+    earlySteps: [
+      "開局點「風暴連擊」＋「墜落雷霆」，盡早取得「風暴鐘」敲鐘打王",
+      "解鎖「迴旋襲擊」後轉為高速位移連招清圖"
+    ],
+    coreSupports: [
+      { name: "快速攻擊 II", color: "dex" },
+      { name: "充能打擊", color: "int" },
+      { name: "閃電協調", color: "int" },
+      { name: "範圍擴大", color: "int" }
+    ],
+    reason: "連招節奏爽快、風暴鐘單體爆發極高，適合喜歡高機動近戰的玩家。"
+  }
+];
+
+export const STARTER_QUICK_GUIDE = [
+  {
+    label: "第一次玩 / 不想卡關",
+    picks: [
+      { text: "暗影刺客・冰凍陷阱", buildId: "infiltrator-freezing-trap" },
+      { text: "女巫・權杖召喚", buildId: "infernalist-raging-spirits" }
+    ]
+  },
+  {
+    label: "喜歡爽快射擊清圖",
+    picks: [
+      { text: "傭兵・十字弓風暴爆裂矢", buildId: "tactician-stormblast-crossbow" }
+    ]
+  },
+  {
+    label: "喜歡近戰大劍砍怪",
+    picks: [
+      { text: "決鬥者・雙手劍蓄力斬", buildId: "master-at-arms-charged-slash" }
+    ]
+  },
+  {
+    label: "喜歡高速武打連招",
+    picks: [
+      { text: "僧侶・長細杖迴旋襲擊", buildId: "martial-artist-whirling-assault" }
+    ]
+  }
+];

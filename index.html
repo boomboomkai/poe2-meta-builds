@@ -119,9 +119,14 @@
             <h2 class="hub-title">點擊絞刑台上的流亡者，延伸探索職業與流派</h2>
             <p class="hub-desc">點擊圖片中任一位角色，即刻展開該起點所延伸的所有基礎職業、熱門昇華與終局流派排名。</p>
           </div>
-          <button type="button" id="viewAllBuildsBtn" class="btn-outline-gold">
-            ✦ 檢視全職業綜合排行（24 個流派）
-          </button>
+          <div class="hub-header-actions">
+            <button type="button" id="jumpStarterWeaponBtn" class="btn-outline-gold">
+              ⚔ 流派優先武器與技能速查
+            </button>
+            <button type="button" id="viewAllBuildsBtn" class="btn-outline-gold">
+              ✦ 檢視全職業綜合排行（24 個流派）
+            </button>
+          </div>
         </div>
 
         <!-- POE2 經典絞刑台互動選角舞台 -->
@@ -143,6 +148,18 @@
           <span>❖ 全部 10 大基礎職業專區總覽</span>
         </div>
         <div id="classHubGrid" class="class-hub-grid"></div>
+
+        <!-- 新手拓荒精選：流派 × 優先武器與前期必點技能搭配 -->
+        <section id="starterWeaponGuide" class="starter-weapon-section">
+          <div class="all-classes-divider">
+            <span>❖ 拓荒必看 • 熱門流派優先武器與前期技能搭配</span>
+          </div>
+          <div class="starter-weapon-intro">
+            <p>不知道開局先練哪種武器、先點什麼技能？以下精選 5 大熱門玩法的「優先武器詞綴 ＋ Lv. 1–40 必點技能與核心輔助」，點選卡片即可直接查看完整三階段點法與官方天賦樹。</p>
+          </div>
+          <div id="starterWeaponGrid" class="starter-weapon-grid"></div>
+          <div id="starterQuickGuide" class="starter-quick-guide"></div>
+        </section>
       </div>
 
       <!-- 步驟二：選定職業（或全職業）後的流派列表 -->
