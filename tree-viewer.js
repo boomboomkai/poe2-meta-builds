@@ -59,6 +59,145 @@ const NODE_TYPE_INFO = {
   4: { label: "職業起點", radius: 105, iconScale: 0.8, frameScale: 2.2, badgeClass: "ntype-start" }
 };
 
+/**
+ * 依據流派與職業，回傳天賦樹「自選屬性節點 (+5)」的重點配點建議
+ */
+function getAttributeAdvice(build = {}) {
+  const id = build.id || "";
+  const baseClass = build.baseClass || "";
+
+  // 特殊流派專屬建議
+  if (id === "gemling-attribute-stacker") {
+    return {
+      order: [
+        { label: "力量 34%", cls: "attr-str" },
+        { label: "敏捷 33%", cls: "attr-dex" },
+        { label: "智慧 33%", cls: "attr-int" }
+      ],
+      shortText: "力量 ≈ 敏捷 ≈ 智慧（三屬性均衡堆疊破 250+）",
+      detail: "古靈軍團核心在於平均拉高三項屬性來吃滿增傷與寶石門檻，建議依當下最低的那一項優先補齊。"
+    };
+  }
+
+  if (id === "infiltrator-freezing-trap") {
+    return {
+      order: [
+        { label: "智慧 55%", cls: "attr-int" },
+        { label: "敏捷 35%", cls: "attr-dex" },
+        { label: "力量 10%", cls: "attr-str" }
+      ],
+      shortText: "智慧（主力）＞ 敏捷（綠輔助門檻）＞ 力量（後期撐血）",
+      detail: "陷阱法術吃重智慧以滿足高等級冰冷／法術寶石與魔力上限；敏捷補到夠裝多重陷阱與急凍；門檻都夠後多餘過路點改點力量撐血。"
+    };
+  }
+
+  // 依 10 大基礎職業預設建議
+  const byClass = {
+    "遊俠": {
+      order: [
+        { label: "敏捷 65%", cls: "attr-dex" },
+        { label: "智慧 25%", cls: "attr-int" },
+        { label: "力量 10%", cls: "attr-str" }
+      ],
+      shortText: "敏捷（主力＋命中）＞ 智慧（藍輔助/光環）＞ 力量（後期撐血）",
+      detail: "主點敏捷滿足弓與綠色技能門檻並提升命中；次補智慧以裝上閃電協調、冰霜之捷等藍寶石；門檻達標後多餘點數改點力量撐最大生命。"
+    },
+    "女獵人": {
+      order: [
+        { label: "敏捷 65%", cls: "attr-dex" },
+        { label: "智慧 25%", cls: "attr-int" },
+        { label: "力量 10%", cls: "attr-str" }
+      ],
+      shortText: "敏捷（長矛＋命中）＞ 智慧（元素輔助）＞ 力量（後期撐血）",
+      detail: "主點敏捷滿足長矛與閃電長矛門檻並撐命中；智慧補到夠裝元素輔助與精魂技能；後期防暴斃可將多餘過路點轉點力量（每 +5 給 +10 生命）。"
+    },
+    "決鬥者": {
+      order: [
+        { label: "力量 50%", cls: "attr-str" },
+        { label: "敏捷 40%", cls: "attr-dex" },
+        { label: "智慧 10%", cls: "attr-int" }
+      ],
+      shortText: "力量（武器＋撐血）＋ 敏捷（命中/攻速）＞ 智慧（補藍輔助）",
+      detail: "劍類武器與近戰技能需力敏雙修：力量同時撐高生命與武器需求，敏捷補命中與綠輔助門檻，智慧僅補到夠裝範圍擴大等藍寶石。"
+    },
+    "傭兵": {
+      order: [
+        { label: "力量 45%", cls: "attr-str" },
+        { label: "敏捷 40%", cls: "attr-dex" },
+        { label: "智慧 15%", cls: "attr-int" }
+      ],
+      shortText: "力量 ＋ 敏捷（十字弓雙修）＞ 智慧（閃電/元素輔助）",
+      detail: "十字弓與彈藥技能吃重力量與敏捷，優先補到武器與紅／綠寶石門檻；智慧補到夠裝閃電協調等藍輔助，多餘點數優先點力量撐血。"
+    },
+    "戰士": {
+      order: [
+        { label: "力量 85%", cls: "attr-str" },
+        { label: "敏捷 10%", cls: "attr-dex" },
+        { label: "智慧 5%", cls: "attr-int" }
+      ],
+      shortText: "力量（幾乎全點・撐血＋巨人之血門檻）＞ 敏捷/智慧（依寶石補）",
+      detail: "戰士重武器與「巨人之血」需要極高力量，且每 +5 力量直接提供 +10 最大生命，絕大多數過路點無腦點力量即可。"
+    },
+    "暗影刺客": {
+      order: [
+        { label: "敏捷 55%", cls: "attr-dex" },
+        { label: "智慧 35%", cls: "attr-int" },
+        { label: "力量 10%", cls: "attr-str" }
+      ],
+      shortText: "敏捷（匕首＋命中）＋ 智慧（暴擊/陷阱輔助）＞ 力量（撐血）",
+      detail: "敏智雙修為主，敏捷撐匕首與命中，智慧撐暴擊傷害與藍輔助門檻；門檻足夠後若覺得偏脆，可將多餘點數改點力量補生命。"
+    },
+    "僧侶": {
+      order: [
+        { label: "敏捷 50%", cls: "attr-dex" },
+        { label: "智慧 40%", cls: "attr-int" },
+        { label: "力量 10%", cls: "attr-str" }
+      ],
+      shortText: "敏捷 ＋ 智慧（細杖雙修）＞ 力量（少許紅輔助/撐血）",
+      detail: "長細杖與武僧連招高度仰賴敏智雙修：敏捷補命中與攻速門檻，智慧補魔力、能量護盾與閃電／混沌輔助需求。"
+    },
+    "女巫": {
+      order: [
+        { label: "智慧 75%", cls: "attr-int" },
+        { label: "力量 15%", cls: "attr-str" },
+        { label: "敏捷 10%", cls: "attr-dex" }
+      ],
+      shortText: "智慧（權杖/法術＋魔力護盾）＞ 力量（紅輔助/撐血）＞ 敏捷",
+      detail: "主點智慧以滿足權杖、召喚物與高階藍寶石需求並撐大魔力／護盾；副點力量滿足火焰注入等紅輔助與增加最大生命。"
+    },
+    "女術者": {
+      order: [
+        { label: "智慧 80%", cls: "attr-int" },
+        { label: "力量 10%", cls: "attr-str" },
+        { label: "敏捷 10%", cls: "attr-dex" }
+      ],
+      shortText: "智慧（主力・魔力與護盾）＞ 力量 / 敏捷（僅補輔助門檻）",
+      detail: "元素法系與心靈昇華高度依賴智慧拉高魔力上限與能量護盾；力量與敏捷只需剛好點到夠裝紅／綠輔助寶石即可。"
+    },
+    "德魯伊": {
+      order: [
+        { label: "力量 50%", cls: "attr-str" },
+        { label: "智慧 45%", cls: "attr-int" },
+        { label: "敏捷 5%", cls: "attr-dex" }
+      ],
+      shortText: "力量（撐血/變身）＋ 智慧（自然法術/魔力）＞ 敏捷",
+      detail: "德魯伊為力智雙修起點，力量提供生命與近戰／圖騰裝備門檻，智慧支撐自然法術與魔力池，依當前裝備與寶石缺口平衡分配。"
+    }
+  };
+
+  return (
+    byClass[baseClass] || {
+      order: [
+        { label: "主屬性 65%", cls: "attr-dex" },
+        { label: "副屬性 25%", cls: "attr-int" },
+        { label: "力量撐血 10%", cls: "attr-str" }
+      ],
+      shortText: "優先補足武器與主技能門檻，門檻足夠後補力量撐血",
+      detail: "先滿足身上武器與紅／綠／藍寶石的屬性需求；門檻達標後，缺血點力量、缺命中點敏捷、缺魔點智慧。"
+    }
+  );
+}
+
 let cachedTreeData = null;
 let treeLoadPromise = null;
 const imageCache = new Map();
@@ -147,6 +286,8 @@ export async function mountPassiveTreeViewer(container, build) {
     if (n[2] === 2) keystoneCount++;
   });
 
+  const attrAdvice = getAttributeAdvice(build);
+
   container.innerHTML = `
     <div class="tree-viewer-shell" id="treeViewerShell">
       <div class="tree-toolbar">
@@ -162,6 +303,14 @@ export async function mountPassiveTreeViewer(container, build) {
           <button type="button" class="tree-btn" data-act="fit-all" title="觀看完整天賦樹">🌐 全樹</button>
           <button type="button" class="tree-btn" data-act="fullscreen" title="切換全螢幕">⛶ 展開</button>
         </div>
+      </div>
+
+      <div class="tree-attr-banner">
+        <span class="tree-attr-label">🧭 自選屬性 (+5) 建議：</span>
+        <span class="tree-attr-pills">
+          ${attrAdvice.order.map((a) => `<span class="tree-attr-pill ${a.cls}">${a.label}</span>`).join('<span class="tree-attr-sep">›</span>')}
+        </span>
+        <span class="tree-attr-tip">先補寶石/武器門檻，多餘點力量撐血</span>
       </div>
 
       <div class="tree-canvas-stage" id="treeCanvasStage">
@@ -293,6 +442,23 @@ export async function mountPassiveTreeViewer(container, build) {
     const zhName = NODE_ZH_MAP[rawName] || rawName;
     const isAlloc = allocatedSet.has(id);
     const stats = (n[4] || []).flatMap((s) => s.split("\n")).filter(Boolean);
+    const isAttrNode =
+      zhName.includes("自選屬性") ||
+      rawName.toLowerCase().includes("attribute") ||
+      stats.some((s) => s.includes("自選任意屬性") || s.includes("+5 to any Attribute"));
+
+    const attrAdviceHtml = isAttrNode
+      ? `
+        <div class="tt-attr-advice">
+          <div class="tt-attr-advice-title">💡 本流派自選 +5 屬性建議</div>
+          <div class="tt-attr-pills">
+            ${attrAdvice.order.map((a) => `<span class="tree-attr-pill ${a.cls}">${a.label}</span>`).join('<span class="tree-attr-sep">›</span>')}
+          </div>
+          <p class="tt-attr-desc">${attrAdvice.detail}</p>
+          <div class="tt-attr-rule">口訣：寶石／裝備亮紅字先補該屬性；門檻夠後怕死補力量（+10 生命）、缺命中補敏捷、缺魔補智慧（隨時可找兜帽人單點改屬性）。</div>
+        </div>
+      `
+      : "";
 
     tooltipEl.innerHTML = `
       <div class="tt-head">
@@ -310,6 +476,7 @@ export async function mountPassiveTreeViewer(container, build) {
           ? `<ul class="tt-stats">${stats.map((s) => `<li>${s}</li>`).join("")}</ul>`
           : `<p class="tt-empty">此為天賦樹起始或結構連接節點。</p>`
       }
+      ${attrAdviceHtml}
     `;
 
     tooltipEl.querySelector(".tt-close").addEventListener("click", (e) => {

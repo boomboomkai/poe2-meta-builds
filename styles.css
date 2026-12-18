@@ -5709,3 +5709,114 @@ body {
     padding: 10px 12px;
   }
 }
+
+/* ==========================================================================
+   天賦樹「自選屬性 (+5) 優先配點建議」橫幅與節點提示卡區塊
+   ========================================================================== */
+.tree-attr-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, rgba(16, 26, 44, 0.92), rgba(24, 34, 54, 0.86));
+  border-top: 1px solid rgba(206, 162, 92, 0.25);
+  border-bottom: 1px solid rgba(206, 162, 92, 0.32);
+  font-size: 0.78rem;
+}
+
+.tree-attr-label {
+  font-weight: 700;
+  color: #f3c879;
+  letter-spacing: 0.03em;
+}
+
+.tree-attr-pills,
+.tt-attr-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.tree-attr-sep {
+  color: rgba(232, 198, 134, 0.65);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.tree-attr-pill {
+  display: inline-block;
+  padding: 2px 7px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  border-radius: 2px;
+  border: 1px solid transparent;
+}
+
+.tree-attr-pill.attr-str {
+  color: #ffc5be;
+  background: rgba(154, 42, 34, 0.38);
+  border-color: rgba(226, 94, 82, 0.58);
+}
+
+.tree-attr-pill.attr-dex {
+  color: #c4f7d2;
+  background: rgba(34, 122, 68, 0.38);
+  border-color: rgba(84, 206, 128, 0.58);
+}
+
+.tree-attr-pill.attr-int {
+  color: #c7e4ff;
+  background: rgba(34, 88, 156, 0.4);
+  border-color: rgba(96, 168, 240, 0.58);
+}
+
+.tree-attr-tip {
+  margin-left: auto;
+  color: #b7c4d8;
+  font-size: 0.74rem;
+}
+
+.tt-attr-advice {
+  margin-top: 10px;
+  padding: 9px 11px;
+  background: linear-gradient(135deg, rgba(240, 182, 92, 0.12), rgba(14, 22, 38, 0.88));
+  border: 1px solid rgba(224, 178, 104, 0.45);
+  border-left: 3px solid #f0b65c;
+}
+
+.tt-attr-advice-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f6ce82;
+  margin-bottom: 6px;
+}
+
+.tt-attr-desc {
+  margin: 7px 0 5px;
+  font-size: 0.78rem;
+  color: #e8eef8;
+  line-height: 1.5;
+}
+
+.tt-attr-rule {
+  font-size: 0.72rem;
+  color: #b5c5dc;
+  line-height: 1.45;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(206, 162, 92, 0.25);
+}
+
+@media (max-width: 600px) {
+  .tree-attr-banner {
+    padding: 7px 10px;
+    gap: 5px 8px;
+  }
+
+  .tree-attr-tip {
+    margin-left: 0;
+    width: 100%;
+    font-size: 0.72rem;
+  }
+}
