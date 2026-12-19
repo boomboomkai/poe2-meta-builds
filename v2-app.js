@@ -960,11 +960,12 @@ function initTreeBackdrop() {
     const bgKey = BG_KEY_MAP[activeClass] || "duelist";
     const classImg = await loadImg(`./assets/tree/background-${bgKey}.webp`);
 
-    // 讓中央官方星盤與周圍圓弧星海自然填滿整個螢幕
-    const scale = Math.max(w, h) / 14500;
+    // 讓中央官方哥德鍛鐵星盤與周圍圓弧星海在手機與電腦都清楚可見
+    const isMobile = w <= 768;
+    const scale = isMobile ? w / 5600 : Math.max(w, h) / 11500;
     const offsetX = w * 0.5;
-    const offsetY = h * 0.44;
-    const pad = 600;
+    const offsetY = isMobile ? h * 0.36 : h * 0.44;
+    const pad = 800;
     const visMinX = (0 - offsetX) / scale - pad;
     const visMaxX = (w - offsetX) / scale + pad;
     const visMinY = (0 - offsetY) / scale - pad;
@@ -984,7 +985,7 @@ function initTreeBackdrop() {
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // 繪製真實官方圓弧星線網
+    // 繪製真實官方圓弧星線網（調高亮度讓星海輪廓清晰可見）
     ctx.beginPath();
     for (let i = 0; i < td.edges.length; i++) {
       const e = td.edges[i];
@@ -1001,11 +1002,11 @@ function initTreeBackdrop() {
       }
       traceTreeEdge(ctx, e, na, nb);
     }
-    ctx.strokeStyle = "rgba(148, 166, 200, 0.24)";
-    ctx.lineWidth = Math.max(16, 1.15 / scale);
+    ctx.strokeStyle = "rgba(176, 198, 236, 0.42)";
+    ctx.lineWidth = Math.max(18, 1.35 / scale);
     ctx.stroke();
 
-    // 繪製該職業代表流派的淡淡金色星軌
+    // 繪製該職業代表流派的流金色星軌（外暈 + 金芯）
     if (litSet.size > 0) {
       ctx.beginPath();
       for (let i = 0; i < td.edges.length; i++) {
@@ -1016,25 +1017,28 @@ function initTreeBackdrop() {
         if (!na || !nb) continue;
         traceTreeEdge(ctx, e, na, nb);
       }
-      ctx.strokeStyle = "rgba(242, 190, 86, 0.45)";
-      ctx.lineWidth = Math.max(30, 2.3 / scale);
       ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(245, 184, 68, 0.34)";
+      ctx.lineWidth = Math.max(72, 6.2 / scale);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(252, 212, 118, 0.82)";
+      ctx.lineWidth = Math.max(30, 2.6 / scale);
       ctx.stroke();
     }
 
-    // 繪製可見天賦節點星點（大點與基石帶微金光）
+    // 繪製可見天賦節點星點（基石與大點帶明顯金光）
     for (const [id, n] of Object.entries(td.nodes)) {
       const x = n[0], y = n[1], t = n[2];
       if (x < visMinX || x > visMaxX || y < visMinY || y > visMaxY) continue;
       const isLit = litSet.has(id);
-      const r = t === 2 ? 78 : t === 1 ? 52 : t === 3 ? 44 : 24;
+      const r = t === 2 ? 84 : t === 1 ? 58 : t === 3 ? 48 : 28;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = isLit
-        ? "rgba(248, 206, 114, 0.72)"
+        ? "rgba(255, 222, 134, 0.9)"
         : t >= 1
-        ? "rgba(186, 152, 92, 0.36)"
-        : "rgba(126, 144, 178, 0.26)";
+        ? "rgba(214, 174, 102, 0.54)"
+        : "rgba(156, 178, 216, 0.42)";
       ctx.fill();
     }
 

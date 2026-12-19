@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="v2-styles.css" />
+  <link rel="stylesheet" href="v2-styles.css?v=20261219" />
 </head>
 <body>
   <!-- ==================== 全頁固定：POE2 官方真實天賦樹星盤沉浸背景 ==================== -->
@@ -51,7 +51,7 @@
           <span>v1.0 更新</span>
         </button>
         <a href="./classic.html" class="v2-ghost-link" title="切換檢視經典暗黑雕花版">
-          經典雕花版
+          <span class="v2-hide-xs">經典雕花版</span><span class="v2-show-xs">經典版</span>
         </a>
       </div>
     </div>
@@ -94,7 +94,7 @@
               <input
                 type="text"
                 id="v2HeroSearchInput"
-                placeholder="搜尋職業、流派、技能或武器（例：決鬥者、十字弓、冰凍陷阱、獵首）..."
+                placeholder="搜尋職業、流派、技能或武器..."
                 autocomplete="off"
               />
               <button type="submit" class="v2-btn-primary">搜尋流派</button>
@@ -368,6 +368,6 @@
     </div>
   </div>
 
-  <script type="module" src="v2-app.js"></script>
+  <script type="module" src="v2-app.js?v=20261219"></script>
 </body>
 </html>
