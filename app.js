@@ -966,11 +966,8 @@ function initTreeBackdrop() {
     const visMinY = (0 - offsetY) / scale - pad;
     const visMaxY = (h - offsetY) / scale + pad;
 
-    drawGameTreeBackdrop(
-      ctx, w, h, offsetX, offsetY, scale,
-      visMinX, visMaxX, visMinY, visMaxY,
-      { groupBgImg }, classImg, activeClass, td.groupDiscs
-    );
+    // 透明畫布（搭配 CSS mix-blend-mode: screen），讓底層瓦爾克拉斯神廟主視覺完整透出
+    ctx.clearRect(0, 0, w, h);
 
     const topBuild = BUILDS_DATA.find((b) => b.baseClass === activeClass) || BUILDS_DATA[0];
     const litSet = new Set((topBuild && td.buildPaths && td.buildPaths[topBuild.id]) || []);
@@ -979,6 +976,7 @@ function initTreeBackdrop() {
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
+    // 繪製柔和星盤圓弧星線網（融合在神廟夜空中）
     ctx.beginPath();
     for (let i = 0; i < td.edges.length; i++) {
       const e = td.edges[i];
@@ -995,8 +993,8 @@ function initTreeBackdrop() {
       }
       traceTreeEdge(ctx, e, na, nb);
     }
-    ctx.strokeStyle = "rgba(176, 198, 236, 0.42)";
-    ctx.lineWidth = Math.max(18, 1.35 / scale);
+    ctx.strokeStyle = "rgba(154, 182, 224, 0.24)";
+    ctx.lineWidth = Math.max(16, 1.15 / scale);
     ctx.stroke();
 
     if (litSet.size > 0) {
@@ -1010,11 +1008,11 @@ function initTreeBackdrop() {
         traceTreeEdge(ctx, e, na, nb);
       }
       ctx.lineCap = "round";
-      ctx.strokeStyle = "rgba(245, 184, 68, 0.34)";
-      ctx.lineWidth = Math.max(72, 6.2 / scale);
+      ctx.strokeStyle = "rgba(245, 184, 68, 0.26)";
+      ctx.lineWidth = Math.max(66, 5.6 / scale);
       ctx.stroke();
-      ctx.strokeStyle = "rgba(252, 212, 118, 0.82)";
-      ctx.lineWidth = Math.max(30, 2.6 / scale);
+      ctx.strokeStyle = "rgba(252, 212, 118, 0.72)";
+      ctx.lineWidth = Math.max(26, 2.2 / scale);
       ctx.stroke();
     }
 
@@ -1022,14 +1020,13 @@ function initTreeBackdrop() {
       const x = n[0], y = n[1], t = n[2];
       if (x < visMinX || x > visMaxX || y < visMinY || y > visMaxY) continue;
       const isLit = litSet.has(id);
-      const r = t === 2 ? 84 : t === 1 ? 58 : t === 3 ? 48 : 28;
+      if (!isLit && t === 0) continue;
+      const r = t === 2 ? 78 : t === 1 ? 52 : t === 3 ? 44 : 26;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = isLit
-        ? "rgba(255, 222, 134, 0.9)"
-        : t >= 1
-        ? "rgba(214, 174, 102, 0.54)"
-        : "rgba(156, 178, 216, 0.42)";
+        ? "rgba(255, 222, 134, 0.85)"
+        : "rgba(214, 174, 102, 0.42)";
       ctx.fill();
     }
 
