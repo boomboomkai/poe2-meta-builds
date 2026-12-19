@@ -19,8 +19,8 @@ import {
 import { CLASS_ART_MAP, getBuildIconKey, renderOfficialSkillIcon } from "./official-icons.js";
 import { buildSkillRecommendation } from "./skill-guide.js";
 import { QUICK_QUESTIONS, askGameAdvisor, getSavedApiKey, saveApiKey } from "./qa-engine.js";
-import { mountPassiveTreeViewer, loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js";
-import { createPassiveTreePlanner, getPlannerCodeFromUrl } from "./tree-planner.js";
+import { mountPassiveTreeViewer, loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js?v=20261219b";
+import { createPassiveTreePlanner, getPlannerCodeFromUrl } from "./tree-planner.js?v=20261219b";
 
 const GALLOWS_SPOTS = [
   { label: "女術者", left: 20.6, width: 9.4, cls: "女術者" },
@@ -1053,11 +1053,15 @@ function initTreeBackdrop() {
     }
   };
 
-  Promise.all([loadTreeData(), loadImg("./assets/tree/group-background.webp")]).then(([treeData, gImg]) => {
-    td = treeData;
-    groupBgImg = gImg;
-    drawBg();
-  });
+  Promise.all([loadTreeData(), loadImg("./assets/tree/group-background.webp")])
+    .then(([treeData, gImg]) => {
+      td = treeData;
+      groupBgImg = gImg;
+      drawBg();
+    })
+    .catch((err) => {
+      console.error("Failed to load passive tree backdrop:", err);
+    });
 
   let resizeTimer = null;
   window.addEventListener("resize", () => {
