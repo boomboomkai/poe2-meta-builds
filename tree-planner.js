@@ -7,7 +7,7 @@
  * - 復原 / 重做 / 關鍵字搜尋高亮 / 屬性總計摘要
  * - 一鍵分享網址（URL Hash）、配點代碼匯入匯出、文字清單匯出、PNG 圖片匯出
  */
-import { loadTreeData } from "./tree-viewer.js";
+import { loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js";
 import { BUILDS_DATA, CLASSES_META } from "./data.js";
 
 const MAX_PASSIVE_POINTS = 123;
@@ -103,7 +103,7 @@ function fromBase64Url(b64) {
 }
 
 /** 編碼模擬器狀態為精簡分享代碼 */
-export function encodePlannerState({ className, title, allocatedIds, attrChoices, startNodeId }) {
+export function encodePlannerState({ className, title, allocatedIds, attrChoices, weaponSetMap, startNodeId }) {
   const classIdx = Math.max(0, PLANNER_CLASSES.findIndex((c) => c.name === className));
   // 排除起點節點後轉數字並排序做差值編碼，大幅縮短連結長度
   const nums = Array.from(allocatedIds)
@@ -127,6 +127,15 @@ export function encodePlannerState({ className, title, allocatedIds, attrChoices
     }
   }
 
+  // 記錄武器組 I / II 專屬點數
+  const w1 = [];
+  const w2 = [];
+  for (const [nid, ws] of Object.entries(weaponSetMap || {})) {
+    if (!allocatedIds.has(nid)) continue;
+    if (ws === 1) w1.push(nid);
+    else if (ws === 2) w2.push(nid);
+  }
+
   const payload = {
     v: 1,
     c: classIdx,
@@ -134,6 +143,8 @@ export function encodePlannerState({ className, title, allocatedIds, attrChoices
     d: deltas.join(","),
     a: compactAttrs
   };
+  if (w1.length > 0) payload.w1 = w1.join(",");
+  if (w2.length > 0) payload.w2 = w2.join(",");
 
   return toBase64Url(JSON.stringify(payload));
 }
@@ -183,11 +194,24 @@ export function decodePlannerCode(rawInput) {
     }
   }
 
+  const weaponSetMap = {};
+  if (typeof parsed.w1 === "string" && parsed.w1) {
+    parsed.w1.split(",").forEach((id) => {
+      if (id) weaponSetMap[id] = 1;
+    });
+  }
+  if (typeof parsed.w2 === "string" && parsed.w2) {
+    parsed.w2.split(",").forEach((id) => {
+      if (id) weaponSetMap[id] = 2;
+    });
+  }
+
   return {
     className: cls.name,
     title: typeof parsed.t === "string" ? parsed.t : "",
     nodeIds,
-    attrChoices
+    attrChoices,
+    weaponSetMap
   };
 }
 
@@ -214,6 +238,8 @@ export function createPassiveTreePlanner(container) {
   let startNodeId = null;
   let allocatedSet = new Set();
   let attrChoices = {}; // nodeId -> "str" | "dex" | "int"
+  let weaponSetMap = {}; // nodeId -> 1 (武器組 I 紅線) | 2 (武器組 II 綠線)
+  let activeWeaponSet = 0; // 0 = 通用主樹(金) | 1 = 武器組 I(紅) | 2 = 武器組 II(綠)
   let customTitle = "我的自訂 POE2 天賦配點";
   let tapMode = "allocate"; // "allocate" = 點擊直接加/退點 | "inspect" = 先看說明
   let undoStack = [];
@@ -269,6 +295,7 @@ export function createPassiveTreePlanner(container) {
       className: currentClass.name,
       allocated: Array.from(allocatedSet),
       attrs: { ...attrChoices },
+      weaponSets: { ...weaponSetMap },
       title: customTitle
     });
     if (undoStack.length > 60) undoStack.shift();
@@ -355,17 +382,28 @@ export function createPassiveTreePlanner(container) {
 
     const removedCount = allocatedSet.size - reachable.size;
     allocatedSet = reachable;
-    // 清理被退點的自選屬性紀錄
+    // 清理被退點的自選屬性與武器組紀錄
     for (const nid of Object.keys(attrChoices)) {
       if (!allocatedSet.has(nid)) delete attrChoices[nid];
+    }
+    for (const nid of Object.keys(weaponSetMap)) {
+      if (!allocatedSet.has(nid)) delete weaponSetMap[nid];
     }
     return removedCount;
   }
 
-  /** 點擊加點（含 BFS 最短路徑連線） */
+  /** 點擊加點（含 BFS 最短路徑連線 + POE2 武器組 I/II 紅綠點數） */
   function allocateNode(targetId) {
     const path = findShortestPathTo(targetId);
     if (path.length === 0) return 0;
+
+    if (activeWeaponSet === 1 || activeWeaponSet === 2) {
+      const wsUsed = Object.values(weaponSetMap).filter((v) => v === activeWeaponSet).length;
+      if (wsUsed + path.length > 24) {
+        showToast(`武器組 ${activeWeaponSet === 1 ? "I" : "II"} 上限為 24 點，目前僅剩 ${24 - wsUsed} 點`, true);
+        return 0;
+      }
+    }
 
     const currentPoints = Math.max(0, allocatedSet.size - 1);
     if (currentPoints + path.length > MAX_PASSIVE_POINTS) {
@@ -376,6 +414,9 @@ export function createPassiveTreePlanner(container) {
     pushUndoSnapshot();
     for (const id of path) {
       allocatedSet.add(id);
+      if (activeWeaponSet === 1 || activeWeaponSet === 2) {
+        weaponSetMap[id] = activeWeaponSet;
+      }
       if (isAttributeNode(treeData.nodes[id]) && !attrChoices[id]) {
         attrChoices[id] = currentClass.defaultAttr;
       }
@@ -423,6 +464,7 @@ export function createPassiveTreePlanner(container) {
     if (resetPoints) {
       allocatedSet = new Set([startNodeId]);
       attrChoices = {};
+      weaponSetMap = {};
       undoStack = [];
       redoStack = [];
       updateHistoryButtons();
@@ -452,6 +494,7 @@ export function createPassiveTreePlanner(container) {
     const rawPath = (treeData.buildPaths && treeData.buildPaths[buildId]) || [];
     allocatedSet = new Set([startNodeId, ...rawPath.filter((id) => treeData.nodes[id])]);
     attrChoices = {};
+    weaponSetMap = {};
     for (const id of allocatedSet) {
       if (isAttributeNode(treeData.nodes[id])) {
         attrChoices[id] = cls.defaultAttr;
@@ -484,6 +527,7 @@ export function createPassiveTreePlanner(container) {
     }
 
     attrChoices = {};
+    weaponSetMap = { ...(decoded.weaponSetMap || {}) };
     for (const id of allocatedSet) {
       if (isAttributeNode(treeData.nodes[id])) {
         attrChoices[id] = decoded.attrChoices[id] || cls.defaultAttr;
@@ -904,49 +948,41 @@ export function createPassiveTreePlanner(container) {
     const h = rect.height;
     if (!w || !h) return;
 
-    const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
-    bgGrad.addColorStop(0, "#0e1320");
-    bgGrad.addColorStop(0.6, "#080b13");
-    bgGrad.addColorStop(1, "#04060a");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
     const pad = 420;
     const visMinX = (0 - offsetX) / scale - pad;
     const visMaxX = (w - offsetX) / scale + pad;
     const visMinY = (0 - offsetY) / scale - pad;
     const visMaxY = (h - offsetY) / scale + pad;
 
+    // 1. 官方高還原深空星塵背景、606 群組石雕底盤、單人職業原畫與雙層哥德星盤大環
+    drawGameTreeBackdrop(
+      ctx, w, h, offsetX, offsetY, scale,
+      visMinX, visMaxX, visMinY, visMaxY,
+      sprites, classBgImg, currentClass.name, treeData.groupDiscs
+    );
+
     ctx.save();
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    if (sprites.groupBgImg) {
-      const discSize = 3100;
-      ctx.save();
-      ctx.globalAlpha = 0.85;
-      ctx.drawImage(sprites.groupBgImg, 0, 0, 2000, 2000, -discSize / 2, -discSize / 2, discSize, discSize);
-      ctx.restore();
+    // 計算「下一步可點亮」鄰接節點集合
+    const nextReachable = new Set();
+    for (const aid of allocatedSet) {
+      const nbList = adjacency.get(aid) || [];
+      for (let i = 0; i < nbList.length; i++) {
+        const nid = nbList[i];
+        if (!allocatedSet.has(nid) && treeData.nodes[nid] && treeData.nodes[nid][2] !== 4) {
+          nextReachable.add(nid);
+        }
+      }
     }
 
-    if (classBgImg) {
-      const artSize = 2780;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(0, 0, artSize * 0.46, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.globalAlpha = 0.92;
-      ctx.drawImage(classBgImg, -artSize / 2, -artSize / 2, artSize, artSize);
-      ctx.restore();
-    }
-
-    // 1. 未點亮連線
+    // 2. 未點亮連線（雙層暗青銅立體軌道線 + 2,798 條圓弧）
     const edges = treeData.edges;
     ctx.beginPath();
-    ctx.strokeStyle = "rgba(110, 122, 148, 0.36)";
-    ctx.lineWidth = Math.max(16, 1.35 / scale);
     for (let i = 0; i < edges.length; i++) {
-      const [a, b] = edges[i];
+      const edge = edges[i];
+      const a = edge[0], b = edge[1];
       if (allocatedSet.has(a) && allocatedSet.has(b)) continue;
       const na = treeData.nodes[a];
       const nb = treeData.nodes[b];
@@ -958,53 +994,69 @@ export function createPassiveTreePlanner(container) {
       ) {
         continue;
       }
-      ctx.moveTo(na[0], na[1]);
-      ctx.lineTo(nb[0], nb[1]);
+      traceTreeEdge(ctx, edge, na, nb);
     }
+    ctx.strokeStyle = "rgba(42, 48, 64, 0.85)";
+    ctx.lineWidth = Math.max(26, 2.5 / scale);
+    ctx.lineCap = "round";
     ctx.stroke();
 
-    // 2. 已點亮發光金線
-    ctx.save();
-    ctx.beginPath();
-    ctx.strokeStyle = "#f2c66d";
-    ctx.lineWidth = Math.max(30, 3.0 / scale);
-    ctx.shadowColor = "rgba(255, 200, 90, 0.65)";
-    ctx.shadowBlur = 10;
-    for (let i = 0; i < edges.length; i++) {
-      const [a, b] = edges[i];
-      if (!allocatedSet.has(a) || !allocatedSet.has(b)) continue;
-      const na = treeData.nodes[a];
-      const nb = treeData.nodes[b];
-      ctx.moveTo(na[0], na[1]);
-      ctx.lineTo(nb[0], nb[1]);
-    }
+    ctx.strokeStyle = "rgba(128, 140, 168, 0.44)";
+    ctx.lineWidth = Math.max(12, 1.1 / scale);
     ctx.stroke();
-    ctx.restore();
 
-    // 3. 懸停最短路徑預覽線（青金色虛線）
+    // 3. 已點亮連線（依 通用金 / 武器組 I 紅 / 武器組 II 綠 三組分別繪製流光圓弧）
+    const drawAllocatedGroup = (wsFilter, glowColor, mainColor, coreColor) => {
+      ctx.beginPath();
+      let hasAny = false;
+      for (let i = 0; i < edges.length; i++) {
+        const edge = edges[i];
+        const a = edge[0], b = edge[1];
+        if (!allocatedSet.has(a) || !allocatedSet.has(b)) continue;
+        const ws = weaponSetMap[a] || weaponSetMap[b] || 0;
+        if (ws !== wsFilter) continue;
+        traceTreeEdge(ctx, edge, treeData.nodes[a], treeData.nodes[b]);
+        hasAny = true;
+      }
+      if (!hasAny) return;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = Math.max(66, 7.6 / scale);
+      ctx.stroke();
+      ctx.strokeStyle = mainColor;
+      ctx.lineWidth = Math.max(32, 3.3 / scale);
+      ctx.stroke();
+      ctx.strokeStyle = coreColor;
+      ctx.lineWidth = Math.max(12, 1.25 / scale);
+      ctx.stroke();
+    };
+
+    drawAllocatedGroup(0, "rgba(240, 172, 56, 0.32)", "#e6ae4e", "#fff1c2");
+    drawAllocatedGroup(1, "rgba(235, 68, 68, 0.34)", "#e64e4e", "#ffd2d2");
+    drawAllocatedGroup(2, "rgba(46, 204, 113, 0.34)", "#3cd07d", "#d2ffe6");
+
+    // 4. 懸停最短路徑預覽線（青金色虛線，支援圓弧）
     if (hoverPreviewPath.length > 0) {
       const previewSet = new Set(hoverPreviewPath);
       ctx.save();
       ctx.beginPath();
-      ctx.strokeStyle = "rgba(116, 224, 255, 0.9)";
-      ctx.lineWidth = Math.max(26, 2.8 / scale);
+      ctx.strokeStyle = "rgba(116, 224, 255, 0.92)";
+      ctx.lineWidth = Math.max(28, 2.9 / scale);
       ctx.setLineDash([70, 45]);
       for (let i = 0; i < edges.length; i++) {
-        const [a, b] = edges[i];
+        const edge = edges[i];
+        const a = edge[0], b = edge[1];
         const aIn = previewSet.has(a) || allocatedSet.has(a);
         const bIn = previewSet.has(b) || allocatedSet.has(b);
         if (aIn && bIn && (previewSet.has(a) || previewSet.has(b))) {
-          const na = treeData.nodes[a];
-          const nb = treeData.nodes[b];
-          ctx.moveTo(na[0], na[1]);
-          ctx.lineTo(nb[0], nb[1]);
+          traceTreeEdge(ctx, edge, treeData.nodes[a], treeData.nodes[b]);
         }
       }
       ctx.stroke();
       ctx.restore();
     }
 
-    // 4. 繪製可見節點
+    // 5. 繪製可見節點 + 「下一步可點亮」微光提示圈
     const isDetailZoom = scale >= 0.032;
     const nodeIds = Object.keys(treeData.nodes);
     for (let i = 0; i < nodeIds.length; i++) {
@@ -1012,7 +1064,27 @@ export function createPassiveTreePlanner(container) {
       const n = treeData.nodes[id];
       const x = n[0], y = n[1], type = n[2];
       if (x < visMinX || x > visMaxX || y < visMinY || y > visMaxY) continue;
+
+      if (nextReachable.has(id)) {
+        const r = NODE_TYPE_INFO[type].radius;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 1.48, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(246, 212, 134, 0.42)";
+        ctx.lineWidth = Math.max(14, 1.8 / scale);
+        ctx.stroke();
+      }
+
       drawOfficialNode(x, y, type, n[5], allocatedSet.has(id), isDetailZoom, id);
+
+      // 武器組 I/II 外圈色環
+      if (allocatedSet.has(id) && weaponSetMap[id]) {
+        const r = NODE_TYPE_INFO[type].radius;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 1.24, 0, Math.PI * 2);
+        ctx.strokeStyle = weaponSetMap[id] === 1 ? "#ff6b6b" : "#4de38f";
+        ctx.lineWidth = Math.max(14, 2.0 / scale);
+        ctx.stroke();
+      }
 
       // 搜尋高亮光環
       if (searchMatches.has(id)) {
@@ -1089,6 +1161,7 @@ export function createPassiveTreePlanner(container) {
       title: customTitle,
       allocatedIds: allocatedSet,
       attrChoices,
+      weaponSetMap,
       startNodeId
     });
     const shareUrl = `${window.location.origin}${window.location.pathname}#planner=${code}`;
@@ -1370,6 +1443,12 @@ export function createPassiveTreePlanner(container) {
               <span id="plannerSearchCount" class="planner-search-count"></span>
             </div>
 
+            <div class="planner-mode-switch" role="group" aria-label="POE2 武器專精配點組">
+              <button type="button" class="pl-mode-btn active" data-weapon-set="0" title="一般主天賦點數（金色線）">🌟 主樹</button>
+              <button type="button" class="pl-mode-btn pl-ws-1" data-weapon-set="1" title="武器組 I 專屬點數（最多 24 點，紅線）">⚔ 武器組 I</button>
+              <button type="button" class="pl-mode-btn pl-ws-2" data-weapon-set="2" title="武器組 II 專屬點數（最多 24 點，綠線）">🛡 武器組 II</button>
+            </div>
+
             <div class="planner-mode-switch" role="group" aria-label="點擊行為模式">
               <button type="button" class="pl-mode-btn active" data-tap-mode="allocate" title="點擊節點直接自動連線加點或退點">⚡ 點擊加/退點</button>
               <button type="button" class="pl-mode-btn" data-tap-mode="inspect" title="點擊節點先看說明再決定是否配置">🔍 先看說明</button>
@@ -1546,6 +1625,16 @@ export function createPassiveTreePlanner(container) {
       scheduleRender();
     });
 
+    // 武器組 I / II 雙色配點模式切換
+    container.querySelectorAll("[data-weapon-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeWeaponSet = Number(btn.dataset.weaponSet) || 0;
+        container.querySelectorAll("[data-weapon-set]").forEach((b) => b.classList.toggle("active", b === btn));
+        const label = activeWeaponSet === 0 ? "通用主樹（金線）" : activeWeaponSet === 1 ? "武器組 I（紅線，上限 24 點）" : "武器組 II（綠線，上限 24 點）";
+        showToast(`配點模式已切換：${label}`);
+      });
+    });
+
     // 點擊模式切換
     container.querySelectorAll("[data-tap-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1596,6 +1685,7 @@ export function createPassiveTreePlanner(container) {
           pushUndoSnapshot();
           allocatedSet = new Set([startNodeId]);
           attrChoices = {};
+          weaponSetMap = {};
           selectedNodeId = null;
           tooltipEl.hidden = true;
           updateSummaryUI();
@@ -1622,6 +1712,7 @@ export function createPassiveTreePlanner(container) {
           title: customTitle,
           allocatedIds: allocatedSet,
           attrChoices,
+          weaponSetMap,
           startNodeId
         });
         const shareUrl = `${window.location.origin}${window.location.pathname}#planner=${code}`;
@@ -1665,6 +1756,7 @@ export function createPassiveTreePlanner(container) {
     startNodeId = treeData.classStarts[cls.startKey] || "50986";
     allocatedSet = new Set(snap.allocated);
     attrChoices = { ...snap.attrs };
+    weaponSetMap = { ...(snap.weaponSets || {}) };
     customTitle = snap.title;
     if (titleInputEl) titleInputEl.value = customTitle;
     if (classSelectEl) classSelectEl.value = cls.name;

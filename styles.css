@@ -5961,6 +5961,18 @@ body {
   border-color: #f2c46d;
 }
 
+.pl-mode-btn.pl-ws-1.active {
+  background: linear-gradient(180deg, rgba(185, 42, 42, 0.85), rgba(112, 22, 22, 0.95));
+  border-color: #ff7b7b;
+  color: #fff;
+}
+
+.pl-mode-btn.pl-ws-2.active {
+  background: linear-gradient(180deg, rgba(34, 148, 82, 0.85), rgba(18, 92, 48, 0.95));
+  border-color: #6ef0a4;
+  color: #fff;
+}
+
 .planner-workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 360px;

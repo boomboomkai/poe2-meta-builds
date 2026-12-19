@@ -1681,6 +1681,8 @@ button, input, select {
   background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
 }
 .pl-mode-btn.active { background: var(--amber-hi); color: #0b0d12; border-color: var(--amber-hi); font-weight: 700; }
+.pl-mode-btn.pl-ws-1.active { background: #ef4444; color: #fff; border-color: #f87171; }
+.pl-mode-btn.pl-ws-2.active { background: #10b981; color: #052e16; border-color: #34d399; }
 .planner-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: start; }
 .planner-sidebar { display: flex; flex-direction: column; gap: 14px; }
 .planner-panel { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }

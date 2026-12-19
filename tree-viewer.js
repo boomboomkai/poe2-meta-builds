@@ -20,6 +20,143 @@ const CLASS_BG_KEY = {
   "德魯伊": "druid"
 };
 
+/** 6 大職業起點對應中央金色星盤指針的旋轉弧度（以 12 點鐘女巫為 0） */
+export const CLASS_RING_ANGLE = {
+  "女巫": 0,
+  "女術者": 0,
+  "暗影刺客": Math.PI / 3,
+  "僧侶": Math.PI / 3,
+  "遊俠": (Math.PI * 2) / 3,
+  "女獵人": (Math.PI * 2) / 3,
+  "決鬥者": Math.PI,
+  "傭兵": Math.PI,
+  "戰士": -(Math.PI * 2) / 3,
+  "德魯伊": -Math.PI / 3
+};
+
+/** 繪製單條官方連線（自動支援圓弧與直線） */
+export function traceTreeEdge(ctx, edge, na, nb) {
+  if (edge.length >= 8) {
+    ctx.moveTo(na[0], na[1]);
+    ctx.arc(edge[2], edge[3], edge[4], edge[5], edge[6], Boolean(edge[7]));
+  } else {
+    ctx.moveTo(na[0], na[1]);
+    ctx.lineTo(nb[0], nb[1]);
+  }
+}
+
+// 預先產生的深空微星塵（固定種子確保畫面穩定不閃爍）
+const STAR_DUST = Array.from({ length: 90 }, (_, i) => ({
+  u: ((i * 73 + 19) % 100) / 100,
+  v: ((i * 41 + 37) % 100) / 100,
+  r: 0.7 + (i % 3) * 0.45,
+  a: 0.14 + (i % 5) * 0.055
+}));
+
+/** 繪製遊戲內深空星塵背景、官方中央單人原畫＋哥德鍛鐵大環＋606 群組石雕底盤 */
+export function drawGameTreeBackdrop(ctx, w, h, offsetX, offsetY, scale, visMinX, visMaxX, visMinY, visMaxY, sprites, classBgImg, baseClass, groupDiscs) {
+  // 1. 遊戲內深空星雲底色
+  const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.85);
+  bgGrad.addColorStop(0, "#101726");
+  bgGrad.addColorStop(0.55, "#080c15");
+  bgGrad.addColorStop(1, "#030509");
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // 微弱星塵光點（螢幕空間）
+  for (let i = 0; i < STAR_DUST.length; i++) {
+    const s = STAR_DUST[i];
+    ctx.fillStyle = `rgba(224, 210, 178, ${s.a})`;
+    ctx.fillRect(s.u * w, s.v * h, s.r, s.r);
+  }
+
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.scale(scale, scale);
+
+  // 2. 繪製 606 個天賦星群背後的石雕暗銅底盤（僅繪製視窗內可見者）
+  if (groupDiscs && groupDiscs.length > 0 && scale >= 0.018) {
+    for (let i = 0; i < groupDiscs.length; i++) {
+      const [gx, gy, gr, tier] = groupDiscs[i];
+      if (gx + gr < visMinX || gx - gr > visMaxX || gy + gr < visMinY || gy - gr > visMaxY) continue;
+
+      const discGrad = ctx.createRadialGradient(gx, gy, gr * 0.12, gx, gy, gr);
+      discGrad.addColorStop(0, tier === 2 ? "rgba(38, 32, 24, 0.42)" : "rgba(26, 30, 42, 0.34)");
+      discGrad.addColorStop(0.75, "rgba(14, 18, 28, 0.24)");
+      discGrad.addColorStop(1, "rgba(6, 9, 16, 0)");
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fillStyle = discGrad;
+      ctx.fill();
+
+      // 雙層暗銅刻度細環
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr * 0.86, 0, Math.PI * 2);
+      ctx.strokeStyle = tier === 2 ? "rgba(182, 142, 78, 0.18)" : "rgba(130, 146, 176, 0.13)";
+      ctx.lineWidth = Math.max(10, 1.0 / scale);
+      ctx.stroke();
+
+      if (tier === 2 && scale >= 0.035) {
+        ctx.beginPath();
+        ctx.arc(gx, gy, gr * 0.52, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(182, 142, 78, 0.12)";
+        ctx.lineWidth = Math.max(8, 0.8 / scale);
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 3. 精準裁切單人職業中央原畫（取官方 3000x3000 左上象限 0..1500，不再四格拼貼）
+  if (classBgImg) {
+    const artSize = 2820;
+    const sw = classBgImg.width >= 2000 ? Math.floor(classBgImg.width / 2) : classBgImg.width;
+    const sh = classBgImg.height >= 2000 ? Math.floor(classBgImg.height / 2) : classBgImg.height;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, artSize * 0.485, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#080b12";
+    ctx.fillRect(-artSize / 2, -artSize / 2, artSize, artSize);
+    ctx.globalAlpha = 0.94;
+    ctx.drawImage(classBgImg, 0, 0, sw, sh, -artSize / 2, -artSize / 2, artSize, artSize);
+    // 柔邊暗角融入星盤
+    const vig = ctx.createRadialGradient(0, 0, artSize * 0.28, 0, 0, artSize * 0.49);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(5,7,12,0.72)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(-artSize / 2, -artSize / 2, artSize, artSize);
+    ctx.restore();
+  }
+
+  // 4. 官方哥德鍛鐵 6 徽章大環（group-background.webp 右半邊 2000..4000）
+  if (sprites.groupBgImg) {
+    const ringSize = 3380;
+    ctx.save();
+    ctx.globalAlpha = 0.96;
+    ctx.drawImage(sprites.groupBgImg, 2000, 0, 2000, 2000, -ringSize / 2, -ringSize / 2, ringSize, ringSize);
+    ctx.restore();
+
+    // 5. 依職業起點旋轉疊上金色星盤發光外環（group-background.webp 左半邊 0..2000）
+    const angle = CLASS_RING_ANGLE[baseClass] ?? 0;
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.globalAlpha = 0.95;
+    ctx.drawImage(sprites.groupBgImg, 0, 0, 2000, 2000, -ringSize / 2, -ringSize / 2, ringSize, ringSize);
+    ctx.restore();
+  }
+
+  // 淡金色星盤輔助同心圓
+  ctx.strokeStyle = "rgba(200, 155, 84, 0.055)";
+  ctx.lineWidth = Math.max(12, 1.0 / scale);
+  [4800, 8800, 13200, 17800].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  ctx.restore();
+}
+
 const NODE_ZH_MAP = {
   "Giant's Blood": "巨人之血",
   "Resolute Technique": "堅定決心",
@@ -574,60 +711,29 @@ export async function mountPassiveTreeViewer(container, build) {
     const h = rect.height;
     if (!w || !h) return;
 
-    // 1. 遊戲內深空底色
-    const bgGrad = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, Math.max(w, h) * 0.8);
-    bgGrad.addColorStop(0, "#0e1320");
-    bgGrad.addColorStop(0.6, "#080b13");
-    bgGrad.addColorStop(1, "#04060a");
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, w, h);
-
     const pad = 420;
     const visMinX = (0 - offsetX) / scale - pad;
     const visMaxX = (w - offsetX) / scale + pad;
     const visMinY = (0 - offsetY) / scale - pad;
     const visMaxY = (h - offsetY) / scale + pad;
 
+    // 1 & 2. 官方高還原星塵背景、606 群組石雕底盤、單人職業中央原畫與雙層哥德大環
+    drawGameTreeBackdrop(
+      ctx, w, h, offsetX, offsetY, scale,
+      visMinX, visMaxX, visMinY, visMaxY,
+      sprites, classBgImg, build.baseClass, treeData.groupDiscs
+    );
+
     ctx.save();
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // 2. 繪製官方遊戲內中央大圓盤與該職業專屬原畫
-    if (sprites.groupBgImg) {
-      const discSize = 3100;
-      ctx.save();
-      ctx.globalAlpha = 0.85;
-      ctx.drawImage(sprites.groupBgImg, 0, 0, 2000, 2000, -discSize / 2, -discSize / 2, discSize, discSize);
-      ctx.restore();
-    }
-
-    if (classBgImg) {
-      const artSize = 2780;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(0, 0, artSize * 0.46, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.globalAlpha = 0.92;
-      ctx.drawImage(classBgImg, -artSize / 2, -artSize / 2, artSize, artSize);
-      ctx.restore();
-    }
-
-    // 淡淡的星盤輔助同心圓
-    ctx.strokeStyle = "rgba(200, 155, 84, 0.06)";
-    ctx.lineWidth = Math.max(12, 1.1 / scale);
-    [4800, 8800, 13200, 17800].forEach((r) => {
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.stroke();
-    });
-
-    // 3. 未點亮連線
+    // 3. 未點亮連線（雙層暗青銅立體軌道線 + 2,798 條圓弧）
     ctx.beginPath();
-    ctx.strokeStyle = "rgba(110, 122, 148, 0.38)";
-    ctx.lineWidth = Math.max(16, 1.35 / scale);
     for (let i = 0; i < edges.length; i++) {
-      const a = edges[i][0];
-      const b = edges[i][1];
+      const edge = edges[i];
+      const a = edge[0];
+      const b = edge[1];
       if (allocatedSet.has(a) && allocatedSet.has(b)) continue;
       const na = treeData.nodes[a];
       const nb = treeData.nodes[b];
@@ -639,29 +745,39 @@ export async function mountPassiveTreeViewer(container, build) {
       ) {
         continue;
       }
-      ctx.moveTo(na[0], na[1]);
-      ctx.lineTo(nb[0], nb[1]);
+      traceTreeEdge(ctx, edge, na, nb);
     }
-    ctx.stroke();
-
-    // 4. 建議配點金色發光連線
-    ctx.beginPath();
-    for (let i = 0; i < edges.length; i++) {
-      const a = edges[i][0];
-      const b = edges[i][1];
-      if (!(allocatedSet.has(a) && allocatedSet.has(b))) continue;
-      const na = treeData.nodes[a];
-      const nb = treeData.nodes[b];
-      ctx.moveTo(na[0], na[1]);
-      ctx.lineTo(nb[0], nb[1]);
-    }
-    ctx.strokeStyle = "rgba(240, 185, 75, 0.34)";
-    ctx.lineWidth = Math.max(64, 7.5 / scale);
+    ctx.strokeStyle = "rgba(42, 48, 64, 0.85)";
+    ctx.lineWidth = Math.max(26, 2.5 / scale);
     ctx.lineCap = "round";
     ctx.stroke();
 
-    ctx.strokeStyle = "#f5cb73";
-    ctx.lineWidth = Math.max(26, 2.8 / scale);
+    ctx.strokeStyle = "rgba(128, 140, 168, 0.44)";
+    ctx.lineWidth = Math.max(12, 1.1 / scale);
+    ctx.stroke();
+
+    // 4. 建議配點金色發光圓弧連線（三層流金質感）
+    ctx.beginPath();
+    for (let i = 0; i < edges.length; i++) {
+      const edge = edges[i];
+      const a = edge[0];
+      const b = edge[1];
+      if (!(allocatedSet.has(a) && allocatedSet.has(b))) continue;
+      const na = treeData.nodes[a];
+      const nb = treeData.nodes[b];
+      traceTreeEdge(ctx, edge, na, nb);
+    }
+    ctx.strokeStyle = "rgba(240, 172, 56, 0.32)";
+    ctx.lineWidth = Math.max(70, 8.2 / scale);
+    ctx.lineCap = "round";
+    ctx.stroke();
+
+    ctx.strokeStyle = "#e6ae4e";
+    ctx.lineWidth = Math.max(32, 3.4 / scale);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#fff1c2";
+    ctx.lineWidth = Math.max(12, 1.25 / scale);
     ctx.stroke();
 
     // 5. 繪製可見節點（先畫未點亮，再畫已點亮確保金框不被蓋住）
