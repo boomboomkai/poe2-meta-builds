@@ -122,24 +122,32 @@ function renderHome() {
     });
   });
 
-  // 3. 10 大職業卡片
+  // 3. 10 大職業卡片（CLASSES_META 職業名為 c.id，市佔與昇華由資料動態統計）
   const classGrid = document.getElementById("v2ClassGrid");
   classGrid.innerHTML = CLASSES_META.map((c) => {
-    const count = BUILDS_DATA.filter((b) => b.baseClass === c.name).length;
+    const clsName = c.id;
+    const clsBuilds = BUILDS_DATA.filter((b) => b.baseClass === clsName);
+    const ascStats = ASCENDANCY_STATS.filter((a) => a.baseClass === clsName);
+    const totalPct =
+      ascStats.reduce((sum, a) => sum + (a.pct || 0), 0) ||
+      clsBuilds.reduce((sum, b) => sum + (b.popularity || 0), 0);
+    const ascNames = Array.from(
+      new Set([...ascStats.map((a) => a.name), ...clsBuilds.map((b) => b.ascendancy)])
+    );
     return `
-      <button type="button" class="v2-class-card" data-enter-class="${c.name}">
+      <button type="button" class="v2-class-card" data-enter-class="${clsName}">
         <div class="v2-class-card-top">
-          <img src="${CLASS_ART_MAP[c.name] || ""}" alt="${c.name}" class="v2-avatar" />
+          <img src="${CLASS_ART_MAP[clsName] || ""}" alt="${clsName}" class="v2-avatar" />
           <div>
-            <div class="v2-class-name">${c.name}</div>
-            <div class="v2-class-share">${c.totalShare.toFixed(1)}% 市佔</div>
+            <div class="v2-class-name">${clsName}</div>
+            <div class="v2-class-share">${totalPct.toFixed(1)}% 市佔</div>
           </div>
         </div>
         <div class="v2-class-ascs">
-          ${c.ascendancies.map((a) => `<span class="v2-chip">${a}</span>`).join("")}
+          ${ascNames.map((a) => `<span class="v2-chip">${a}</span>`).join("")}
         </div>
         <div class="v2-class-foot">
-          <span>${count} 套流派</span>
+          <span>${clsBuilds.length} 套流派</span>
           <span>進入 →</span>
         </div>
       </button>
@@ -213,14 +221,15 @@ function renderClassFilterStrip() {
   const strip = document.getElementById("v2ClassFilterStrip");
   strip.innerHTML = [
     `<button type="button" class="v2-cls-pill ${state.classFilter === "ALL" ? "active" : ""}" data-cls="ALL">全部職業（${BUILDS_DATA.length}）</button>`,
-    ...CLASSES_META.map(
-      (c) => `
-        <button type="button" class="v2-cls-pill ${state.classFilter === c.name ? "active" : ""}" data-cls="${c.name}">
-          <img src="${CLASS_ART_MAP[c.name] || ""}" alt="" />
-          <span>${c.name}</span>
+    ...CLASSES_META.map((c) => {
+      const clsName = c.id;
+      return `
+        <button type="button" class="v2-cls-pill ${state.classFilter === clsName ? "active" : ""}" data-cls="${clsName}">
+          <img src="${CLASS_ART_MAP[clsName] || ""}" alt="" />
+          <span>${clsName}</span>
         </button>
-      `
-    )
+      `;
+    })
   ].join("");
 
   strip.querySelectorAll("[data-cls]").forEach((btn) => {
@@ -637,38 +646,38 @@ function openNewsModal(tab = "news") {
 
 // ==================== 數據分析渲染 ====================
 function renderAnalytics() {
-  const maxAsc = Math.max(...ASCENDANCY_STATS.map((x) => x.share), 1);
+  const maxAsc = Math.max(...ASCENDANCY_STATS.map((x) => x.pct || 0), 1);
   document.getElementById("v2AscChart").innerHTML = ASCENDANCY_STATS.slice(0, 10)
     .map(
       (a) => `
         <div class="v2-bar-row">
           <span>${a.name}</span>
-          <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${(a.share / maxAsc) * 100}%"></div></div>
-          <span class="v2-bar-pct">${a.share.toFixed(1)}%</span>
+          <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${((a.pct || 0) / maxAsc) * 100}%"></div></div>
+          <span class="v2-bar-pct">${(a.pct || 0).toFixed(1)}%</span>
         </div>
       `
     )
     .join("");
 
-  const maxW = Math.max(...WEAPON_STATS.map((x) => x.share), 1);
+  const maxW = Math.max(...WEAPON_STATS.map((x) => x.pct || 0), 1);
   document.getElementById("v2WeaponChart").innerHTML = WEAPON_STATS.map(
     (w) => `
       <div class="v2-bar-row">
-        <span>${w.name}</span>
-        <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${(w.share / maxW) * 100}%;background:linear-gradient(90deg,#0284c7,#38bdf8);"></div></div>
-        <span class="v2-bar-pct" style="color:var(--sky);">${w.share.toFixed(1)}%</span>
+        <span>${zhOnly(w.name)}</span>
+        <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${((w.pct || 0) / maxW) * 100}%;background:linear-gradient(90deg,#0284c7,#38bdf8);"></div></div>
+        <span class="v2-bar-pct" style="color:var(--sky);">${(w.pct || 0).toFixed(1)}%</span>
       </div>
     `
   ).join("");
 
-  const maxSp = Math.max(...SPIRIT_STATS.map((x) => x.adopt), 1);
+  const maxSp = Math.max(...SPIRIT_STATS.map((x) => x.pct || 0), 1);
   document.getElementById("v2SpiritChart").innerHTML = SPIRIT_STATS.slice(0, 6)
     .map(
       (s) => `
         <div class="v2-bar-row">
           <span>${zhOnly(s.name)}</span>
-          <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${(s.adopt / maxSp) * 100}%;background:linear-gradient(90deg,#059669,#34d399);"></div></div>
-          <span class="v2-bar-pct" style="color:var(--emerald);">${s.adopt.toFixed(1)}%</span>
+          <div class="v2-bar-track"><div class="v2-bar-fill" style="width:${((s.pct || 0) / maxSp) * 100}%;background:linear-gradient(90deg,#059669,#34d399);"></div></div>
+          <span class="v2-bar-pct" style="color:var(--emerald);">${(s.pct || 0).toFixed(1)}%</span>
         </div>
       `
     )
