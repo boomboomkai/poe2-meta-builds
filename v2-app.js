@@ -19,7 +19,7 @@ import {
 import { CLASS_ART_MAP, getBuildIconKey, renderOfficialSkillIcon } from "./official-icons.js";
 import { buildSkillRecommendation } from "./skill-guide.js";
 import { QUICK_QUESTIONS, askGameAdvisor, getSavedApiKey, saveApiKey } from "./qa-engine.js";
-import { mountPassiveTreeViewer } from "./tree-viewer.js";
+import { mountPassiveTreeViewer, loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js";
 import { createPassiveTreePlanner, getPlannerCodeFromUrl } from "./tree-planner.js";
 
 const GALLOWS_SPOTS = [
@@ -43,6 +43,7 @@ const state = {
 
 let plannerCtrl = null;
 let activeTreeCleanup = null;
+let updateBackdropClass = null;
 
 function zhOnly(text = "") {
   return text.replace(/（[A-Za-z0-9\s':+\-/.&]+）/g, "").replace(/\([A-Za-z0-9\s':+\-/.&]+\)/g, "").trim();
@@ -260,6 +261,7 @@ function getFilteredBuilds() {
 }
 
 function renderBuildsView() {
+  if (updateBackdropClass) updateBackdropClass(state.classFilter);
   renderClassFilterStrip();
   const list = getFilteredBuilds();
   const heading = document.getElementById("v2BuildsHeading");
@@ -889,6 +891,7 @@ function init() {
   renderBuildsView();
   renderAnalytics();
   initQa();
+  initTreeBackdrop();
 
   const plannerRoot = document.getElementById("v2TreePlannerRoot");
   if (plannerRoot) {
@@ -906,6 +909,157 @@ function init() {
       }
     });
   }
+}
+
+// ==================== 全頁固定：POE2 官方真實天賦樹星盤背景引擎 ====================
+function initTreeBackdrop() {
+  const canvas = document.getElementById("v2TreeBgCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  const BG_KEY_MAP = {
+    "決鬥者": "duelist",
+    "暗影刺客": "shadow",
+    "傭兵": "mercenary",
+    "僧侶": "monk",
+    "女巫": "witch",
+    "遊俠": "ranger",
+    "女術者": "sorceress",
+    "戰士": "warrior",
+    "女獵人": "huntress",
+    "德魯伊": "druid"
+  };
+
+  let td = null;
+  let groupBgImg = null;
+  let activeClass = "決鬥者";
+  const imgCache = new Map();
+
+  const loadImg = (url) => {
+    if (imgCache.has(url)) return imgCache.get(url);
+    const p = new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+    imgCache.set(url, p);
+    return p;
+  };
+
+  const drawBg = async () => {
+    if (!td) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.max(1, Math.floor(w * dpr));
+    canvas.height = Math.max(1, Math.floor(h * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const bgKey = BG_KEY_MAP[activeClass] || "duelist";
+    const classImg = await loadImg(`./assets/tree/background-${bgKey}.webp`);
+
+    // 讓中央官方星盤與周圍圓弧星海自然填滿整個螢幕
+    const scale = Math.max(w, h) / 14500;
+    const offsetX = w * 0.5;
+    const offsetY = h * 0.44;
+    const pad = 600;
+    const visMinX = (0 - offsetX) / scale - pad;
+    const visMaxX = (w - offsetX) / scale + pad;
+    const visMinY = (0 - offsetY) / scale - pad;
+    const visMaxY = (h - offsetY) / scale + pad;
+
+    drawGameTreeBackdrop(
+      ctx, w, h, offsetX, offsetY, scale,
+      visMinX, visMaxX, visMinY, visMaxY,
+      { groupBgImg }, classImg, activeClass, td.groupDiscs
+    );
+
+    // 找出該職業最熱門流派的真實天賦路徑，作為背景暗金流光點綴
+    const topBuild = BUILDS_DATA.find((b) => b.baseClass === activeClass) || BUILDS_DATA[0];
+    const litSet = new Set((topBuild && td.buildPaths && td.buildPaths[topBuild.id]) || []);
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // 繪製真實官方圓弧星線網
+    ctx.beginPath();
+    for (let i = 0; i < td.edges.length; i++) {
+      const e = td.edges[i];
+      const na = td.nodes[e[0]];
+      const nb = td.nodes[e[1]];
+      if (!na || !nb) continue;
+      if (
+        (na[0] < visMinX && nb[0] < visMinX) ||
+        (na[0] > visMaxX && nb[0] > visMaxX) ||
+        (na[1] < visMinY && nb[1] < visMinY) ||
+        (na[1] > visMaxY && nb[1] > visMaxY)
+      ) {
+        continue;
+      }
+      traceTreeEdge(ctx, e, na, nb);
+    }
+    ctx.strokeStyle = "rgba(148, 166, 200, 0.24)";
+    ctx.lineWidth = Math.max(16, 1.15 / scale);
+    ctx.stroke();
+
+    // 繪製該職業代表流派的淡淡金色星軌
+    if (litSet.size > 0) {
+      ctx.beginPath();
+      for (let i = 0; i < td.edges.length; i++) {
+        const e = td.edges[i];
+        if (!litSet.has(e[0]) || !litSet.has(e[1])) continue;
+        const na = td.nodes[e[0]];
+        const nb = td.nodes[e[1]];
+        if (!na || !nb) continue;
+        traceTreeEdge(ctx, e, na, nb);
+      }
+      ctx.strokeStyle = "rgba(242, 190, 86, 0.45)";
+      ctx.lineWidth = Math.max(30, 2.3 / scale);
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    // 繪製可見天賦節點星點（大點與基石帶微金光）
+    for (const [id, n] of Object.entries(td.nodes)) {
+      const x = n[0], y = n[1], t = n[2];
+      if (x < visMinX || x > visMaxX || y < visMinY || y > visMaxY) continue;
+      const isLit = litSet.has(id);
+      const r = t === 2 ? 78 : t === 1 ? 52 : t === 3 ? 44 : 24;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = isLit
+        ? "rgba(248, 206, 114, 0.72)"
+        : t >= 1
+        ? "rgba(186, 152, 92, 0.36)"
+        : "rgba(126, 144, 178, 0.26)";
+      ctx.fill();
+    }
+
+    ctx.restore();
+  };
+
+  updateBackdropClass = (clsName) => {
+    const next = clsName && clsName !== "ALL" && BG_KEY_MAP[clsName] ? clsName : "決鬥者";
+    if (next !== activeClass) {
+      activeClass = next;
+      drawBg();
+    }
+  };
+
+  Promise.all([loadTreeData(), loadImg("./assets/tree/group-background.webp")]).then(([treeData, gImg]) => {
+    td = treeData;
+    groupBgImg = gImg;
+    drawBg();
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawBg, 140);
+  });
 }
 
 init();

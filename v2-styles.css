@@ -3,29 +3,29 @@
    參考 Maxroll / Mobalytics / Linear 的高可讀性與手機原生 App 體驗
    ========================================================================== */
 :root {
-  --bg: #0b0d12;
-  --surface: #12161f;
-  --surface-2: #181e2a;
-  --surface-hover: #1e2636;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --bg: #070a11;
+  --surface: rgba(13, 17, 27, 0.78);
+  --surface-2: rgba(19, 25, 39, 0.84);
+  --surface-hover: rgba(28, 37, 56, 0.88);
+  --border: rgba(218, 174, 96, 0.2);
+  --border-strong: rgba(235, 192, 114, 0.36);
 
-  --amber: #f59e0b;
-  --amber-hi: #fbbf24;
-  --amber-soft: rgba(245, 158, 11, 0.14);
+  --amber: #e6a844;
+  --amber-hi: #f5ca72;
+  --amber-soft: rgba(230, 168, 68, 0.16);
   --sky: #38bdf8;
   --emerald: #34d399;
   --rose: #fb7185;
   --violet: #a78bfa;
 
-  --text: #f3f4f6;
-  --text-2: #b4bccb;
-  --text-3: #7f899d;
+  --text: #f3efe6;
+  --text-2: #c5cedd;
+  --text-3: #8c98ae;
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
 
   --font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   --font-display: "Cinzel", "Noto Sans TC", serif;
@@ -46,12 +46,61 @@ body {
   font-size: 15px;
   line-height: 1.65;
   color: var(--text);
-  background:
-    radial-gradient(900px 420px at 15% -5%, rgba(245, 158, 11, 0.08), transparent 60%),
-    radial-gradient(760px 380px at 88% 0%, rgba(56, 189, 248, 0.06), transparent 60%),
-    var(--bg);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+}
+
+/* ==================== 全頁固定：POE2 官方真實天賦樹星盤沉浸背景 ==================== */
+.v2-tree-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #111829 0%, #080b14 58%, #04060b 100%);
+}
+
+.v2-tree-bg-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0.72;
+}
+
+.v2-tree-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 38%, rgba(7, 10, 17, 0.22) 0%, rgba(7, 10, 17, 0.62) 70%, rgba(4, 6, 11, 0.88) 100%),
+    linear-gradient(180deg, rgba(7, 10, 17, 0.45) 0%, rgba(7, 10, 17, 0.18) 28%, rgba(7, 10, 17, 0.52) 100%);
+}
+
+.v2-topbar,
+.v2-compare-dock,
+.v2-main {
+  position: relative;
+  z-index: 2;
+}
+
+/* 前景卡片套用通透暗黑星盤玻璃質感，讓背後官方天賦樹隱約透出又不影響閱讀 */
+.v2-hero-news-card,
+.v2-class-card,
+.v2-starter-card,
+.v2-quick-pick-bar,
+.v2-build-row,
+.v2-surface-card,
+.v2-gallows-box,
+.planner-control-bar,
+.planner-panel {
+  backdrop-filter: blur(11px);
+  -webkit-backdrop-filter: blur(11px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 224, 158, 0.08);
+}
+
+.v2-hero-search {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 img {
