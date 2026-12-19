@@ -20,7 +20,7 @@ import { CLASS_ART_MAP, getBuildIconKey, renderOfficialSkillIcon } from "./offic
 import { buildSkillRecommendation } from "./skill-guide.js?v=3.0.0";
 import { QUICK_QUESTIONS, askGameAdvisor, getSavedApiKey, saveApiKey } from "./qa-engine.js?v=3.0.0";
 import { mountPassiveTreeViewer, loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js?v=3.0.0";
-import { createPassiveTreePlanner, getPlannerCodeFromUrl } from "./tree-planner.js?v=3.0.0";
+import { createPassiveTreePlanner, getPlannerCodeFromUrl } from "./tree-planner.js?v=3.2.0";
 
 const GALLOWS_CHARACTERS = [
   { id: "sorceress", label: "女術者", left: 20.6, width: 9.4, classes: ["女術者", "德魯伊"], desc: "元素法系與自然圖騰起點" },

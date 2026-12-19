@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=3.1.0" />
+  <link rel="stylesheet" href="./styles.css?v=3.2.0" />
 </head>
 <body>
   <!-- 全頁固定：POE 2 官方真實天賦樹星盤背景 -->
@@ -300,18 +300,9 @@
       </div>
     </section>
 
-    <!-- ==================== 視圖 5：互動天賦配點模擬器 ==================== -->
-    <section id="view-planner" class="view">
-      <div class="wrap section-block">
-        <div class="sec-head">
-          <div>
-            <span class="kicker">OFFICIAL 4,893 NODES • CURVED ARCS</span>
-            <h2 class="sec-title">POE 2 互動天賦配點模擬器</h2>
-            <p class="sec-sub">支援最短路徑自動連線、武器組 I/II 紅綠雙色配點、自選屬性 (+5) 切換，以及連結／代碼／文字／PNG 圖片匯出分享</p>
-          </div>
-        </div>
-        <div id="treePlannerRoot"></div>
-      </div>
+    <!-- ==================== 視圖 5：POE 2 遊戲內滿版天賦樹與模擬器 ==================== -->
+    <section id="view-planner" class="view view-planner-full">
+      <div id="treePlannerRoot" class="poe-tree-fullscreen-root"></div>
     </section>
   </main>
 
@@ -363,6 +354,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=3.1.0"></script>
+  <script type="module" src="./app.js?v=3.2.0"></script>
 </body>
 </html>

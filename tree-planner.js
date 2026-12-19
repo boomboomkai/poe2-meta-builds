@@ -261,9 +261,10 @@ export function createPassiveTreePlanner(container) {
   let rafId = null;
 
   // DOM 參考
-  let shellEl, stageEl, canvasEl, ctx, tooltipEl, zoomBadgeEl, fsBtn;
+  let shellEl, stageEl, canvasEl, ctx, tooltipEl, hoverTipEl, zoomBadgeEl, fsBtn;
   let classSelectEl, templateSelectEl, titleInputEl, searchInputEl, searchCountEl;
   let summaryPointsEl, summaryNotablesEl, summaryKeystonesEl, summaryJewelsEl;
+  let ws1CountEl, ws2CountEl, drawerEl;
   let attrStrEl, attrDexEl, attrIntEl, statsSummaryListEl, notableListEl;
   let undoBtnEl, redoBtnEl, toastEl, shareOutputEl, shareCodeBoxEl;
 
@@ -629,9 +630,13 @@ export function createPassiveTreePlanner(container) {
     const sum = computeSummary();
 
     summaryPointsEl.innerHTML = `<strong>${sum.pointsUsed}</strong> / ${MAX_PASSIVE_POINTS}`;
-    summaryNotablesEl.textContent = String(sum.notables.length);
-    summaryKeystonesEl.textContent = String(sum.keystones.length);
-    summaryJewelsEl.textContent = String(sum.jewelCount);
+    if (summaryNotablesEl) summaryNotablesEl.textContent = String(sum.notables.length);
+    if (summaryKeystonesEl) summaryKeystonesEl.textContent = String(sum.keystones.length);
+    if (summaryJewelsEl) summaryJewelsEl.textContent = String(sum.jewelCount);
+    const ws1Used = Object.values(weaponSetMap).filter((v) => v === 1).length;
+    const ws2Used = Object.values(weaponSetMap).filter((v) => v === 2).length;
+    if (ws1CountEl) ws1CountEl.textContent = `${ws1Used}/24`;
+    if (ws2CountEl) ws2CountEl.textContent = `${ws2Used}/24`;
     attrStrEl.textContent = `+${sum.str}`;
     attrDexEl.textContent = `+${sum.dex}`;
     attrIntEl.textContent = `+${sum.int}`;
@@ -1277,21 +1282,30 @@ export function createPassiveTreePlanner(container) {
     });
 
     canvasEl.addEventListener("mousemove", (e) => {
-      if (isDragging) return;
+      if (isDragging) {
+        if (hoverTipEl) hoverTipEl.hidden = true;
+        return;
+      }
       const rect = canvasEl.getBoundingClientRect();
-      const hit = hitTestNode(e.clientX - rect.left, e.clientY - rect.top, false);
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const hit = hitTestNode(sx, sy, false);
       if (hit !== hoveredNodeId) {
         hoveredNodeId = hit;
         canvasEl.style.cursor = hit ? "pointer" : "grab";
         hoverPreviewPath =
           hit && !allocatedSet.has(hit) && treeData.nodes[hit][2] !== 4 ? findShortestPathTo(hit) : [];
+        updateHoverTip(hit, sx, sy, rect);
         scheduleRender();
+      } else if (hit && hoverTipEl && !hoverTipEl.hidden) {
+        positionHoverTip(sx, sy, rect);
       }
     });
 
     canvasEl.addEventListener("mouseleave", () => {
       hoveredNodeId = null;
       hoverPreviewPath = [];
+      if (hoverTipEl) hoverTipEl.hidden = true;
       scheduleRender();
     });
 
@@ -1401,6 +1415,55 @@ export function createPassiveTreePlanner(container) {
     ro.observe(stageEl);
   }
 
+  function positionHoverTip(sx, sy, rect) {
+    if (!hoverTipEl) return;
+    const tipW = 280;
+    const tipH = hoverTipEl.offsetHeight || 130;
+    let left = sx + 18;
+    let top = sy - 16;
+    if (left + tipW > rect.width - 12) left = sx - tipW - 18;
+    if (left < 12) left = 12;
+    if (top + tipH > rect.height - 12) top = rect.height - tipH - 12;
+    if (top < 12) top = 12;
+    hoverTipEl.style.left = `${left}px`;
+    hoverTipEl.style.top = `${top}px`;
+  }
+
+  function updateHoverTip(id, sx, sy, rect) {
+    if (!hoverTipEl) return;
+    if (!id || !treeData.nodes[id]) {
+      hoverTipEl.hidden = true;
+      return;
+    }
+    const n = treeData.nodes[id];
+    const typeInfo = NODE_TYPE_INFO[n[2]];
+    const isAlloc = allocatedSet.has(id);
+    const stats = (n[4] || []).flatMap((s) => s.split("\n")).filter(Boolean);
+    const costHint =
+      !isAlloc && hoverPreviewPath.length > 0
+        ? `<div class="poe-ht-cost">點擊配置路徑（需 ${hoverPreviewPath.length} 點）</div>`
+        : isAlloc && id !== startNodeId
+        ? `<div class="poe-ht-cost is-alloc">✓ 已配置（點擊可退點）</div>`
+        : "";
+
+    hoverTipEl.innerHTML = `
+      <div class="poe-ht-head poe-ht-t${n[2]}">
+        <span class="poe-ht-type">${typeInfo.label}</span>
+        <div class="poe-ht-name">${n[3] || "天賦節點"}</div>
+      </div>
+      <div class="poe-ht-body">
+        ${
+          stats.length > 0
+            ? `<ul>${stats.map((s) => `<li>${s}</li>`).join("")}</ul>`
+            : `<p>天賦樹起始或結構連接節點</p>`
+        }
+        ${costHint}
+      </div>
+    `;
+    hoverTipEl.hidden = false;
+    positionHoverTip(sx, sy, rect);
+  }
+
   function renderShellHTML() {
     const classOptions = PLANNER_CLASSES.map(
       (c) => `<option value="${c.name}">${c.name}（${c.en}）</option>`
@@ -1411,145 +1474,126 @@ export function createPassiveTreePlanner(container) {
     ).join("");
 
     container.innerHTML = `
-      <div class="planner-shell" id="plannerShell">
+      <div class="poe-ingame-planner" id="plannerViewerShell">
         <div class="planner-toast" id="plannerToast" hidden></div>
 
-        <!-- 頂部設定與範本工具列 -->
-        <div class="planner-control-bar">
-          <div class="planner-control-group">
-            <label class="planner-field">
-              <span>基礎職業起點</span>
-              <select id="plannerClassSelect" class="planner-select">${classOptions}</select>
-            </label>
+        <!-- 滿版 POE2 遊戲內天賦樹星盤畫布 -->
+        <div class="poe-ingame-stage" id="plannerCanvasStage">
+          <canvas class="tree-canvas" id="plannerCanvas"></canvas>
 
-            <label class="planner-field planner-field-wide">
-              <span>快速匯入流派範本（24 套）</span>
-              <select id="plannerTemplateSelect" class="planner-select">
-                <option value="">— 從空白起點自訂，或選擇流派範本 —</option>
+          <!-- 1. 正上方中央：遊戲原版天賦點數盾牌 + 職業 / 範本 / 搜尋 HUD -->
+          <div class="poe-hud-top">
+            <div class="poe-hud-crest">
+              <div class="poe-crest-pts">
+                <span class="poe-crest-lbl">天賦點數</span>
+                <span id="plSummaryPoints" class="poe-crest-val"><strong>0</strong> / ${MAX_PASSIVE_POINTS}</span>
+              </div>
+              <div class="poe-crest-sub">
+                <span>🔶 <strong id="plSummaryNotables">0</strong></span>
+                <span>✨ <strong id="plSummaryKeystones">0</strong></span>
+                <span>💎 <strong id="plSummaryJewels">0</strong></span>
+              </div>
+            </div>
+
+            <div class="poe-hud-selectors">
+              <select id="plannerClassSelect" class="poe-hud-select" title="切換基礎職業起點">${classOptions}</select>
+              <select id="plannerTemplateSelect" class="poe-hud-select poe-hud-select-tpl" title="匯入 24 套熱門流派範本">
+                <option value="">✦ 匯入熱門流派範本...</option>
                 ${buildOptions}
               </select>
-            </label>
-
-            <label class="planner-field planner-field-title">
-              <span>配點名稱（匯出與分享標題）</span>
-              <input type="text" id="plannerTitleInput" class="planner-input" maxlength="40" value="${customTitle}" placeholder="輸入你的流派名稱..." />
-            </label>
+              <div class="poe-hud-search">
+                <span>🔍</span>
+                <input type="text" id="plannerSearchInput" placeholder="搜尋節點或詞綴..." />
+                <span id="plannerSearchCount" class="planner-search-count"></span>
+              </div>
+            </div>
           </div>
 
-          <div class="planner-search-row">
-            <div class="planner-search-box">
-              <span>🔍</span>
-              <input type="text" id="plannerSearchInput" class="planner-input" placeholder="搜尋節點名稱或屬性（例：生命、暴擊、異靈之體、閃電）..." />
-              <span id="plannerSearchCount" class="planner-search-count"></span>
-            </div>
-
-            <div class="planner-mode-switch" role="group" aria-label="POE2 武器專精配點組">
+          <!-- 2. 右上角：POE2 武器專精組（金/紅/綠） + 統計 / 分享抽屜開關 -->
+          <div class="poe-hud-topright">
+            <div class="poe-ws-bar" role="group" aria-label="POE2 武器組專精">
               <button type="button" class="pl-mode-btn active" data-weapon-set="0" title="一般主天賦點數（金色線）">🌟 主樹</button>
-              <button type="button" class="pl-mode-btn pl-ws-1" data-weapon-set="1" title="武器組 I 專屬點數（最多 24 點，紅線）">⚔ 武器組 I</button>
-              <button type="button" class="pl-mode-btn pl-ws-2" data-weapon-set="2" title="武器組 II 專屬點數（最多 24 點，綠線）">🛡 武器組 II</button>
+              <button type="button" class="pl-mode-btn pl-ws-1" data-weapon-set="1" title="武器組 I（紅線）">⚔ I <em id="plWs1Count">0/24</em></button>
+              <button type="button" class="pl-mode-btn pl-ws-2" data-weapon-set="2" title="武器組 II（綠線）">🛡 II <em id="plWs2Count">0/24</em></button>
             </div>
-
-            <div class="planner-mode-switch" role="group" aria-label="點擊行為模式">
-              <button type="button" class="pl-mode-btn active" data-tap-mode="allocate" title="點擊節點直接自動連線加點或退點">⚡ 點擊加/退點</button>
-              <button type="button" class="pl-mode-btn" data-tap-mode="inspect" title="點擊節點先看說明再決定是否配置">🔍 先看說明</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 主雙欄：左側互動天賦樹畫布 + 右側點數統計與匯出分享 -->
-        <div class="planner-workspace">
-          <div class="planner-canvas-col">
-            <div class="tree-viewer-shell planner-viewer-shell" id="plannerViewerShell">
-              <div class="tree-toolbar">
-                <div class="tree-toolbar-meta">
-                  <span class="tree-stat-pill">⭐ 點數 <span id="plSummaryPoints"><strong>0</strong> / ${MAX_PASSIVE_POINTS}</span></span>
-                  <span class="tree-stat-pill">🔶 大點 <strong id="plSummaryNotables">0</strong></span>
-                  <span class="tree-stat-pill">✨ 基石 <strong id="plSummaryKeystones">0</strong></span>
-                  <span class="tree-stat-pill">💎 珠寶 <strong id="plSummaryJewels">0</strong></span>
-                </div>
-                <div class="tree-toolbar-actions">
-                  <button type="button" class="tree-btn" id="plUndoBtn" title="復原上一步" disabled>↶ 復原</button>
-                  <button type="button" class="tree-btn" id="plRedoBtn" title="重做" disabled>↷ 重做</button>
-                  <button type="button" class="tree-btn" data-pact="reset" title="清空所有配點">⟲ 重置</button>
-                  <button type="button" class="tree-btn" data-pact="zoom-in" title="放大">＋</button>
-                  <button type="button" class="tree-btn" data-pact="zoom-out" title="縮小">－</button>
-                  <button type="button" class="tree-btn" data-pact="fit-build" title="聚焦已配置節點">⌖ 聚焦</button>
-                  <button type="button" class="tree-btn" data-pact="fit-all" title="觀看全樹">🌐 全樹</button>
-                  <button type="button" class="tree-btn" data-pact="fullscreen" title="切換全螢幕">⛶ 展開</button>
-                </div>
-              </div>
-
-              <div class="tree-canvas-stage planner-canvas-stage" id="plannerCanvasStage">
-                <canvas class="tree-canvas" id="plannerCanvas"></canvas>
-
-                <div class="tree-legend-overlay">
-                  <span><i class="lg-dot lg-alloc"></i>已配置</span>
-                  <span><i class="lg-dot lg-preview"></i>路徑預覽</span>
-                  <span><i class="lg-dot lg-ks"></i>基石</span>
-                  <span><i class="lg-dot lg-jw"></i>珠寶槽</span>
-                </div>
-
-                <div class="tree-zoom-badge" id="plannerZoomBadge">100%</div>
-                <div class="tree-node-tooltip" id="plannerNodeTooltip" hidden></div>
-              </div>
-
-              <div class="tree-footer-hint">
-                💡 <strong>直接點擊任一節點</strong>會自動計算最短路徑一次連通加點；再點已點亮節點即可退點。點「自選屬性節點 (+5)」可在彈窗中自由切換 <strong>力量／敏捷／智慧</strong>。
-              </div>
+            <div class="poe-drawer-triggers">
+              <button type="button" class="poe-hud-btn" data-open-drawer="stats">📊 屬性</button>
+              <button type="button" class="poe-hud-btn poe-hud-btn-gold" data-open-drawer="share">🔗 匯出分享</button>
             </div>
           </div>
 
-          <!-- 右側：三屬性統計、匯出分享、已點大點與屬性彙整 -->
-          <aside class="planner-sidebar">
-            <!-- 匯出與分享面板 -->
-            <div class="planner-panel planner-share-panel">
-              <div class="planner-panel-title">✦ 匯出與一鍵分享配點</div>
+          <!-- 3. 左下角：遊戲內縮放、聚焦、復原、模式工具條 -->
+          <div class="poe-hud-bottomleft">
+            <button type="button" class="poe-hud-btn" id="plUndoBtn" title="復原" disabled>↶</button>
+            <button type="button" class="poe-hud-btn" id="plRedoBtn" title="重做" disabled>↷</button>
+            <button type="button" class="poe-hud-btn" data-pact="zoom-in" title="放大">＋</button>
+            <button type="button" class="poe-hud-btn" data-pact="zoom-out" title="縮小">－</button>
+            <button type="button" class="poe-hud-btn" data-pact="fit-build" title="聚焦已配置節點">⌖ 聚焦</button>
+            <button type="button" class="poe-hud-btn" data-pact="fit-all" title="檢視全樹">🌐 全樹</button>
+            <button type="button" class="poe-hud-btn" data-pact="reset" title="清空配點">⟲ 重置</button>
+            <button type="button" class="poe-hud-btn" data-pact="fullscreen" title="切換全螢幕">⛶ 展開</button>
+            <span class="poe-zoom-pill" id="plannerZoomBadge">100%</span>
+            <div class="poe-tap-pill">
+              <button type="button" class="pl-mode-btn active" data-tap-mode="allocate" title="點擊直接加退點">⚡ 直點</button>
+              <button type="button" class="pl-mode-btn" data-tap-mode="inspect" title="先看說明再決定">🔍 檢視</button>
+            </div>
+          </div>
+
+          <!-- 電腦游標懸停即時遊戲 Tooltip -->
+          <div class="poe-hover-tooltip" id="plannerHoverTip" hidden></div>
+
+          <!-- 點擊節點詳細與自選 +5 屬性設定卡 -->
+          <div class="tree-node-tooltip poe-selected-tooltip" id="plannerNodeTooltip" hidden></div>
+
+          <!-- 4. 右側滑出式遊戲暗金抽屜（屬性統計 & 匯出分享，預設收合保持滿版視野） -->
+          <aside class="poe-drawer" id="plannerDrawer" hidden>
+            <div class="poe-drawer-head">
+              <div class="poe-drawer-tabs">
+                <button type="button" class="poe-dtab active" data-dtab="stats">📊 屬性與大點</button>
+                <button type="button" class="poe-dtab" data-dtab="share">🔗 匯出與分享</button>
+              </div>
+              <button type="button" class="poe-drawer-close" id="closePlannerDrawer" aria-label="收合面板">✕</button>
+            </div>
+
+            <!-- 抽屜分頁 1：屬性統計與已點大點 -->
+            <div class="poe-dpanel active" id="poe-dpanel-stats">
+              <div class="planner-panel-title">❖ 屬性點數統計</div>
+              <div class="planner-attr-grid" style="margin-bottom:14px;">
+                <div class="pl-attr-card attr-str"><span>力量 STR</span><strong id="plAttrStr">+0</strong></div>
+                <div class="pl-attr-card attr-dex"><span>敏捷 DEX</span><strong id="plAttrDex">+0</strong></div>
+                <div class="pl-attr-card attr-int"><span>智慧 INT</span><strong id="plAttrInt">+0</strong></div>
+              </div>
+
+              <div class="planner-panel-title">❖ 已點亮基石與核心大點（點擊定位）</div>
+              <div id="plNotableList" class="pl-notable-list" style="margin-bottom:14px;"></div>
+
+              <div class="planner-panel-title">❖ 累計詞綴加成摘要</div>
+              <ul id="plStatsSummary" class="pl-stats-summary"></ul>
+            </div>
+
+            <!-- 抽屜分頁 2：匯出與一鍵分享 -->
+            <div class="poe-dpanel" id="poe-dpanel-share">
+              <label class="planner-field" style="margin-bottom:12px;">
+                <span>配點名稱（匯出與分享標題）</span>
+                <input type="text" id="plannerTitleInput" class="planner-input" maxlength="40" value="${customTitle}" placeholder="輸入你的流派名稱..." />
+              </label>
+
+              <div class="planner-panel-title">✦ 4 種方式匯出與分享</div>
               <div class="planner-share-actions">
-                <button type="button" class="btn-outline-gold pl-share-btn" data-share="url">🔗 複製分享連結</button>
-                <button type="button" class="btn-outline-gold pl-share-btn" data-share="code">📋 複製配點代碼</button>
-                <button type="button" class="btn-outline-gold pl-share-btn" data-share="text">📄 複製文字攻略</button>
-                <button type="button" class="btn-outline-gold pl-share-btn" data-share="png">🖼 下載配點圖片</button>
+                <button type="button" class="pl-share-btn" data-share="url">🔗 複製分享連結</button>
+                <button type="button" class="pl-share-btn" data-share="code">📋 複製配點代碼</button>
+                <button type="button" class="pl-share-btn" data-share="text">📄 複製文字攻略</button>
+                <button type="button" class="pl-share-btn" data-share="png">🖼 下載配點圖片</button>
               </div>
 
               <div class="planner-import-box">
-                <label class="planner-import-label" for="plannerCodeBox">分享網址 / 匯入配點代碼（貼上朋友的連結或 POE2TREE 代碼）</label>
+                <label class="planner-import-label" for="plannerCodeBox">分享網址 / 匯入配點代碼（貼上連結或 POE2TREE 代碼）</label>
                 <div class="planner-import-row">
                   <input type="text" id="plannerCodeBox" class="planner-input" placeholder="貼上分享網址或 POE2TREE:... 代碼" />
                   <button type="button" class="btn-gold-sm" id="plannerImportBtn">匯入還原</button>
                 </div>
-                <div id="plannerShareOutput" class="planner-share-hint">點上方「複製分享連結」後，網址會自動同步，貼給朋友打開即可直接看到你的天賦樹！</div>
+                <div id="plannerShareOutput" class="planner-share-hint">點上方「複製分享連結」後，網址會自動同步，貼給朋友打開即可還原整棵天賦樹！</div>
               </div>
-            </div>
-
-            <!-- 三屬性合計 -->
-            <div class="planner-panel">
-              <div class="planner-panel-title">❖ 屬性點數統計</div>
-              <div class="planner-attr-grid">
-                <div class="pl-attr-card attr-str">
-                  <span>力量 STR</span>
-                  <strong id="plAttrStr">+0</strong>
-                </div>
-                <div class="pl-attr-card attr-dex">
-                  <span>敏捷 DEX</span>
-                  <strong id="plAttrDex">+0</strong>
-                </div>
-                <div class="pl-attr-card attr-int">
-                  <span>智慧 INT</span>
-                  <strong id="plAttrInt">+0</strong>
-                </div>
-              </div>
-            </div>
-
-            <!-- 已點亮基石與核心大點 -->
-            <div class="planner-panel">
-              <div class="planner-panel-title">❖ 已點亮基石與核心大點（點擊定位）</div>
-              <div id="plNotableList" class="pl-notable-list"></div>
-            </div>
-
-            <!-- 屬性加成彙整 -->
-            <div class="planner-panel">
-              <div class="planner-panel-title">❖ 累計詞綴加成摘要</div>
-              <ul id="plStatsSummary" class="pl-stats-summary"></ul>
             </div>
           </aside>
         </div>
@@ -1561,8 +1605,10 @@ export function createPassiveTreePlanner(container) {
     canvasEl = container.querySelector("#plannerCanvas");
     ctx = canvasEl.getContext("2d");
     tooltipEl = container.querySelector("#plannerNodeTooltip");
+    hoverTipEl = container.querySelector("#plannerHoverTip");
     zoomBadgeEl = container.querySelector("#plannerZoomBadge");
     fsBtn = container.querySelector('[data-pact="fullscreen"]');
+    drawerEl = container.querySelector("#plannerDrawer");
 
     classSelectEl = container.querySelector("#plannerClassSelect");
     templateSelectEl = container.querySelector("#plannerTemplateSelect");
@@ -1574,6 +1620,8 @@ export function createPassiveTreePlanner(container) {
     summaryNotablesEl = container.querySelector("#plSummaryNotables");
     summaryKeystonesEl = container.querySelector("#plSummaryKeystones");
     summaryJewelsEl = container.querySelector("#plSummaryJewels");
+    ws1CountEl = container.querySelector("#plWs1Count");
+    ws2CountEl = container.querySelector("#plWs2Count");
     attrStrEl = container.querySelector("#plAttrStr");
     attrDexEl = container.querySelector("#plAttrDex");
     attrIntEl = container.querySelector("#plAttrInt");
@@ -1583,6 +1631,28 @@ export function createPassiveTreePlanner(container) {
     undoBtnEl = container.querySelector("#plUndoBtn");
     redoBtnEl = container.querySelector("#plRedoBtn");
     toastEl = container.querySelector("#plannerToast");
+
+    // 抽屜開關與分頁切換
+    const openDrawerTab = (tabName) => {
+      if (!drawerEl) return;
+      drawerEl.hidden = false;
+      drawerEl.querySelectorAll(".poe-dtab").forEach((b) => b.classList.toggle("active", b.dataset.dtab === tabName));
+      drawerEl.querySelectorAll(".poe-dpanel").forEach((p) => p.classList.toggle("active", p.id === `poe-dpanel-${tabName}`));
+    };
+    container.querySelectorAll("[data-open-drawer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.openDrawer;
+        const alreadyOpen = !drawerEl.hidden && drawerEl.querySelector(`.poe-dtab.active`)?.dataset.dtab === target;
+        if (alreadyOpen) drawerEl.hidden = true;
+        else openDrawerTab(target);
+      });
+    });
+    container.querySelectorAll(".poe-dtab").forEach((btn) => {
+      btn.addEventListener("click", () => openDrawerTab(btn.dataset.dtab));
+    });
+    container.querySelector("#closePlannerDrawer")?.addEventListener("click", () => {
+      drawerEl.hidden = true;
+    });
     shareCodeBoxEl = container.querySelector("#plannerCodeBox");
     shareOutputEl = container.querySelector("#plannerShareOutput");
 
