@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>POE 2 流亡黯道 職業流派百科</title>
-  <meta name="theme-color" content="#0b0d12" />
+  <meta name="theme-color" content="#070a11" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="POE2 百科" />
@@ -14,197 +14,192 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="v2-styles.css?v=20261219b" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css?v=3.0.0" />
 </head>
 <body>
-  <!-- ==================== 全頁固定：POE2 官方真實天賦樹星盤沉浸背景 ==================== -->
-  <div class="v2-tree-bg-layer" aria-hidden="true">
-    <canvas id="v2TreeBgCanvas" class="v2-tree-bg-canvas"></canvas>
-    <div class="v2-tree-bg-vignette"></div>
+  <!-- 全頁固定：POE 2 官方真實天賦樹星盤背景 -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-ring-fallback"></div>
+    <canvas id="bgTreeCanvas" class="bg-tree-canvas"></canvas>
+    <div class="bg-vignette"></div>
   </div>
 
-  <!-- ==================== 頂部極簡吸頂導覽列 ==================== -->
-  <header class="v2-topbar">
-    <div class="v2-container v2-topbar-inner">
-      <a href="#home" class="v2-brand" id="v2BrandHome">
-        <img src="./assets/icons/favicon-32.png" alt="POE2" class="v2-brand-icon" />
-        <div class="v2-brand-text">
-          <span class="v2-brand-name">POE 2 流派百科</span>
-          <span class="v2-brand-ver">v1.0 征服者</span>
+  <!-- 頂部極簡吸頂導覽列（自動避開 iPhone 動態島安全區） -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#home" class="brand" id="brandHomeBtn">
+        <img src="./assets/icons/favicon-32.png" alt="POE2" class="brand-logo" />
+        <div class="brand-copy">
+          <span class="brand-title">POE 2 流派百科</span>
+          <span class="brand-ver">v1.0 征服者</span>
         </div>
       </a>
 
-      <!-- 桌面版中間主導覽 -->
-      <nav class="v2-nav" role="tablist" aria-label="主導覽">
-        <button class="v2-nav-btn active" data-view="home" role="tab">總覽首頁</button>
-        <button class="v2-nav-btn" data-view="builds" role="tab">流派排行</button>
-        <button class="v2-nav-btn" data-view="analytics" role="tab">數據分析</button>
-        <button class="v2-nav-btn" data-view="qa" role="tab">遊戲問答</button>
-        <button class="v2-nav-btn" data-view="planner" role="tab">天賦模擬器</button>
+      <!-- 桌面版 5 大主分頁 -->
+      <nav class="desk-nav" role="tablist" aria-label="主導覽">
+        <button type="button" class="nav-btn active" data-view="home" role="tab">總覽首頁</button>
+        <button type="button" class="nav-btn" data-view="builds" role="tab">流派排行</button>
+        <button type="button" class="nav-btn" data-view="analytics" role="tab">數據分析</button>
+        <button type="button" class="nav-btn" data-view="qa" role="tab">遊戲問答</button>
+        <button type="button" class="nav-btn" data-view="planner" role="tab">天賦模擬器</button>
       </nav>
 
-      <!-- 右側快捷工具 -->
-      <div class="v2-topbar-right">
-        <button type="button" class="v2-pill-btn" id="v2OpenNewsBtn" title="查看官方最新消息與版本差異">
-          <span class="v2-dot-live"></span>
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn" id="openNewsBtn">
+          <span class="live-dot"></span>
           <span>v1.0 更新</span>
         </button>
-        <a href="./classic.html" class="v2-ghost-link" title="切換檢視經典暗黑雕花版">
-          <span class="v2-hide-xs">經典雕花版</span><span class="v2-show-xs">經典版</span>
-        </a>
       </div>
     </div>
   </header>
 
-  <!-- 比較列（有選取比較流派時自動浮現） -->
-  <div class="v2-compare-dock" id="v2CompareDock" hidden>
-    <div class="v2-container v2-compare-dock-inner">
-      <span id="v2CompareText">已選擇 0 / 2 個流派比較</span>
-      <div class="v2-compare-dock-actions">
-        <button type="button" class="v2-btn-primary-sm" id="v2StartCompareBtn" disabled>開始並排比較</button>
-        <button type="button" class="v2-btn-ghost-sm" id="v2ClearCompareBtn">清除</button>
+  <!-- 流派並排比較列（選取時顯示） -->
+  <div class="compare-bar" id="compareBar" hidden>
+    <div class="wrap compare-bar-inner">
+      <span id="compareBarText">已選擇 0 / 2 個流派比較</span>
+      <div class="compare-bar-btns">
+        <button type="button" class="btn-gold-sm" id="startCompareBtn" disabled>開始並排比較</button>
+        <button type="button" class="btn-ghost-sm" id="clearCompareBtn">清除</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 主內容區 ==================== -->
-  <main class="v2-main">
-    <!-- ========== 視圖 1：現代極簡首頁總覽 ========== -->
-    <section id="v2-view-home" class="v2-view active">
-      <!-- Hero 區：左右雜誌分欄 -->
-      <div class="v2-hero">
-        <div class="v2-container v2-hero-grid">
-          <div class="v2-hero-left">
-            <div class="v2-eyebrow">
-              <span class="v2-badge-amber">v1.0.0 正式版</span>
-              <span>彙整 142,860 名終局天梯角色即時統計</span>
+  <!-- 主內容區 -->
+  <main class="main-wrap">
+    <!-- ==================== 視圖 1：總覽首頁 ==================== -->
+    <section id="view-home" class="view active">
+      <!-- Hero + 官方最新消息 -->
+      <div class="hero-band">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="tag-amber">v1.0.0 正式版</span>
+              <span>彙整 142,860 名 Lv.85+ 終局天梯樣本</span>
             </div>
-            <h1 class="v2-hero-title">
+            <h1 class="hero-title">
               流亡黯道 2<br />
               <span>職業流派與天賦百科</span>
             </h1>
-            <p class="v2-hero-desc">
-              以乾淨直覺的現代閱讀介面，快速查詢全 10 大職業、24 套主流昇華流派的技能連線、三階段拓荒點法、裝備詞綴與官方 4,893 節點天賦樹。
+            <p class="hero-desc">
+              完整收錄全 10 大基礎職業、24 套熱門昇華流派的條列式統計排名、三階段技能點法、YouTube 實戰影片、裝備詞綴與官方 4,893 節點互動天賦樹。
             </p>
 
-            <!-- 全站即時搜尋列 -->
-            <form class="v2-hero-search" id="v2HeroSearchForm">
-              <span class="v2-search-ico">🔍</span>
-              <input
-                type="text"
-                id="v2HeroSearchInput"
-                placeholder="搜尋職業、流派、技能或武器..."
-                autocomplete="off"
-              />
-              <button type="submit" class="v2-btn-primary">搜尋流派</button>
+            <!-- 全站即時搜尋 -->
+            <form class="hero-search" id="heroSearchForm">
+              <input type="text" id="heroSearchInput" placeholder="搜尋職業、流派、技能或武器..." autocomplete="off" />
+              <button type="submit" class="btn-gold">搜尋流派</button>
             </form>
 
-            <!-- 精簡指標數據條 -->
-            <div class="v2-kpi-strip">
-              <div class="v2-kpi-item">
-                <span class="v2-kpi-num">142,860</span>
-                <span class="v2-kpi-lbl">天梯統計樣本</span>
+            <!-- 精簡 KPI 情報條 -->
+            <div class="kpi-row">
+              <div class="kpi-cell">
+                <strong>142,860</strong>
+                <span>天梯統計角色</span>
               </div>
-              <div class="v2-kpi-divider"></div>
-              <div class="v2-kpi-item">
-                <span class="v2-kpi-num v2-amber">兵器大師</span>
-                <span class="v2-kpi-lbl">最熱門昇華 (15.2%)</span>
+              <div class="kpi-sep"></div>
+              <div class="kpi-cell">
+                <strong class="text-gold">兵器大師</strong>
+                <span>最熱門昇華 15.2%</span>
               </div>
-              <div class="v2-kpi-divider"></div>
-              <div class="v2-kpi-item">
-                <span class="v2-kpi-num">蓄力斬</span>
-                <span class="v2-kpi-lbl">最熱門核心技能</span>
+              <div class="kpi-sep"></div>
+              <div class="kpi-cell">
+                <strong>蓄力斬</strong>
+                <span>最熱門核心技能</span>
+              </div>
+              <div class="kpi-sep"></div>
+              <div class="kpi-cell">
+                <strong>暗影帷幕</strong>
+                <span>最熱門精魂 32.4%</span>
               </div>
             </div>
           </div>
 
-          <!-- 右側：官方最新消息與版本差異快訊卡 -->
-          <aside class="v2-hero-news-card">
-            <div class="v2-card-head">
-              <span class="v2-card-kicker">OFFICIAL FEED</span>
-              <button type="button" class="v2-text-btn" id="v2OpenDiffBtn">版本差異對照 →</button>
+          <!-- 官方最新消息 & 版本差異快訊 -->
+          <aside class="glass-card news-card">
+            <div class="card-head-row">
+              <span class="kicker">OFFICIAL FEED</span>
+              <button type="button" class="link-btn" id="openDiffBtn">v1.0 版本差異對照 →</button>
             </div>
-            <h2 class="v2-news-card-title">官方最新消息 &amp; v1.0 更新重點</h2>
-            <div id="v2HomeNewsList" class="v2-news-mini-list"></div>
+            <h2 class="card-h2">官方最新消息與更新重點</h2>
+            <div id="homeNewsList" class="news-mini-list"></div>
           </aside>
         </div>
       </div>
 
-      <!-- 區塊一：10 大基礎職業卡片（現代俐落頭像網格） -->
-      <div class="v2-container v2-section">
-        <div class="v2-section-head">
+      <!-- 區塊一：絞刑台互動選角 + 10 大基礎職業專區 -->
+      <div class="wrap section-block">
+        <div class="sec-head">
           <div>
-            <h2 class="v2-section-title">選擇基礎職業專區</h2>
-            <p class="v2-section-sub">點擊任一職業，立即查看該職業全部昇華流派與統計排名</p>
+            <span class="kicker">STEP 1 • CLASS HUB</span>
+            <h2 class="sec-title">絞刑台選角與 10 大職業專區</h2>
+            <p class="sec-sub">點擊絞刑台上的流亡者或下方職業頭像，立即展開該職業全部昇華與流派排名</p>
           </div>
-          <div class="v2-section-actions">
-            <button type="button" class="v2-btn-secondary" id="v2ToggleGallowsBtn">🎭 絞刑台選角圖</button>
-            <button type="button" class="v2-btn-primary-sm" id="v2ViewAllBuildsBtn">查看全部 24 流派 →</button>
+          <div class="sec-actions">
+            <button type="button" class="btn-gold-sm" id="viewAllBuildsBtn">查看全部 24 套流派 →</button>
           </div>
         </div>
 
-        <!-- 可收合的絞刑台互動選角（想看經典畫面一鍵展開） -->
-        <div id="v2GallowsCollapse" class="v2-gallows-box" hidden>
-          <div class="v2-gallows-wrap">
-            <img src="./assets/gallows-select.jpg" alt="POE2 絞刑台角色選擇畫面" class="v2-gallows-img" />
-            <div id="v2GallowsHotspots" class="v2-gallows-hotspots"></div>
+        <!-- POE 2 高清絞刑台選角圖（電腦懸停浮出、手機純淨無字保留大圖） -->
+        <div class="glass-card gallows-card">
+          <div class="gallows-stage" id="gallowsStage">
+            <img src="./assets/gallows-select.jpg" alt="POE 2 絞刑台角色選擇畫面" class="gallows-img" />
+            <div id="gallowsHotspots" class="gallows-hotspots"></div>
           </div>
-          <p class="v2-gallows-tip">點擊圖中任一位流亡者，直接篩選該起點對應的職業與流派</p>
+          <div id="gallowsMobilePicks" class="gallows-mobile-picks"></div>
+          <div id="gallowsBranchBox" class="gallows-branch-box" hidden></div>
         </div>
 
-        <div id="v2ClassGrid" class="v2-class-grid"></div>
+        <!-- 10 大基礎職業清晰頭像網格 -->
+        <div id="classGrid" class="class-grid"></div>
       </div>
 
       <!-- 區塊二：拓荒必看・熱門流派優先武器與前期必點技能 -->
-      <div class="v2-container v2-section">
-        <div class="v2-section-head">
+      <div class="wrap section-block" id="starterSection">
+        <div class="sec-head">
           <div>
-            <span class="v2-section-kicker">STARTER ROADMAP</span>
-            <h2 class="v2-section-title">新手拓荒精選：優先武器與前期必點技能</h2>
-            <p class="v2-section-sub">依 5 種常見手感挑選出最穩開荒組合，點選任一卡片直接檢視完整三階段點法與官方天賦樹</p>
+            <span class="kicker">STARTER WEAPON &amp; SKILL GUIDE</span>
+            <h2 class="sec-title">拓荒必看：流派優先武器與前期必點技能</h2>
+            <p class="sec-sub">精選 5 大熱門開荒玩法，直接標示優先武器詞綴與 Lv. 1–40 先點技能，點擊卡片即可檢視完整點法</p>
           </div>
         </div>
-        <div id="v2StarterGrid" class="v2-starter-grid"></div>
-        <div id="v2QuickPickBar" class="v2-quick-pick-bar"></div>
+        <div id="starterGrid" class="starter-grid"></div>
+        <div id="quickPickBar" class="glass-card quick-pick-bar"></div>
       </div>
     </section>
 
-    <!-- ========== 視圖 2：流派排行與多條件篩選 ========== -->
-    <section id="v2-view-builds" class="v2-view">
-      <div class="v2-container v2-section">
-        <div class="v2-section-head">
+    <!-- ==================== 視圖 2：流派排行統計表 ==================== -->
+    <section id="view-builds" class="view">
+      <div class="wrap section-block">
+        <div class="sec-head">
           <div>
-            <span class="v2-section-kicker">META RANKINGS</span>
-            <h2 class="v2-section-title" id="v2BuildsHeading">全職業熱門流派統計排行</h2>
-            <p class="v2-section-sub" id="v2BuildsSub">依使用率、清怪效率、打王爆發、存活機率即時排序與篩選</p>
+            <span class="kicker">META RANKINGS</span>
+            <h2 class="sec-title" id="buildsTitle">全職業熱門流派統計排行</h2>
+            <p class="sec-sub" id="buildsSub">條列顯示主打技能、使用率、清怪效率、打王爆發、存活機率與實戰展示影片</p>
           </div>
         </div>
 
-        <!-- 職業頭像快速篩選列 -->
-        <div id="v2ClassFilterStrip" class="v2-class-filter-strip"></div>
+        <!-- 職業頭像快選網格 -->
+        <div id="classFilterGrid" class="class-filter-grid"></div>
 
-        <!-- 工具列：搜尋 + 梯隊 + 造價 + 排序 -->
-        <div class="v2-filter-bar">
-          <div class="v2-filter-search">
-            <span>🔍</span>
-            <input type="text" id="v2BuildSearch" placeholder="篩選流派名、昇華、主打技能或裝備..." />
-          </div>
-          <div class="v2-filter-selects">
-            <select id="v2TierFilter" class="v2-select" aria-label="篩選梯隊">
+        <!-- 多條件篩選列 -->
+        <div class="glass-card filter-bar">
+          <input type="text" id="buildSearchInput" class="field-input filter-search" placeholder="🔍 篩選流派、昇華、主打技能或裝備..." />
+          <div class="filter-selects">
+            <select id="tierFilter" class="field-select" aria-label="篩選梯隊">
               <option value="all">全部梯隊</option>
               <option value="S+">S+ 頂級主流</option>
               <option value="S">S 強力推薦</option>
               <option value="A+">A+ 穩定好用</option>
               <option value="A">A 特色流派</option>
             </select>
-            <select id="v2BudgetFilter" class="v2-select" aria-label="篩選造價">
+            <select id="budgetFilter" class="field-select" aria-label="篩選造價">
               <option value="all">全部造價</option>
               <option value="低（開荒友善）">低（開荒友善）</option>
               <option value="中">中等預算</option>
               <option value="高（後期大成）">高（後期大成）</option>
             </select>
-            <select id="v2SortSelect" class="v2-select" aria-label="排序依據">
+            <select id="sortSelect" class="field-select" aria-label="排序方式">
               <option value="popularity">排序：使用率最高</option>
               <option value="clearSpeed">排序：清怪效率</option>
               <option value="bossing">排序：打王爆發</option>
@@ -213,161 +208,161 @@
           </div>
         </div>
 
-        <div class="v2-results-meta">
-          <span id="v2ResultCount">共顯示 24 套流派</span>
-          <button type="button" class="v2-text-btn" id="v2ResetFiltersBtn">重置所有篩選</button>
+        <div class="results-meta">
+          <span id="resultCountText">共顯示 24 套流派</span>
+          <button type="button" class="link-btn" id="resetFilterBtn">重置篩選</button>
         </div>
 
-        <!-- 現代俐落流派清單（桌面列表 / 手機無橫滑卡片） -->
-        <div id="v2BuildsList" class="v2-builds-list"></div>
+        <!-- 流派排行清單（電腦條列式表頭 / 手機無橫滑 2x2 數據卡） -->
+        <div id="buildsList" class="builds-list"></div>
       </div>
     </section>
 
-    <!-- ========== 視圖 3：昇華、武器與傳奇數據分析 ========== -->
-    <section id="v2-view-analytics" class="v2-view">
-      <div class="v2-container v2-section">
-        <div class="v2-section-head">
+    <!-- ==================== 視圖 3：天梯數據分析 ==================== -->
+    <section id="view-analytics" class="view">
+      <div class="wrap section-block">
+        <div class="sec-head">
           <div>
-            <span class="v2-section-kicker">LADDER TELEMETRY</span>
-            <h2 class="v2-section-title">天梯昇華、武器與傳奇裝備統計</h2>
-            <p class="v2-section-sub">一目了然掌握 v1.0 賽季主流生態、熱門精魂與基石採用率</p>
+            <span class="kicker">LADDER TELEMETRY</span>
+            <h2 class="sec-title">昇華、武器、傳奇裝備與基石統計</h2>
+            <p class="sec-sub">掌握 v1.0 賽季主流生態、精魂配置與終局關鍵傳奇採用率</p>
           </div>
         </div>
 
-        <div class="v2-analytics-grid">
-          <article class="v2-surface-card">
-            <h3 class="v2-card-title">昇華職業市佔率 Top 10</h3>
-            <div id="v2AscChart" class="v2-bar-list"></div>
+        <div class="two-col-grid">
+          <article class="glass-card">
+            <h3 class="card-h3">昇華職業市佔率 Top 10</h3>
+            <div id="ascChart" class="bar-list"></div>
           </article>
 
-          <article class="v2-surface-card">
-            <h3 class="v2-card-title">主流武器與精魂配置分布</h3>
-            <div id="v2WeaponChart" class="v2-bar-list"></div>
-            <div class="v2-sub-divider">熱門精魂技能採用率</div>
-            <div id="v2SpiritChart" class="v2-bar-list"></div>
+          <article class="glass-card">
+            <h3 class="card-h3">主流武器分布</h3>
+            <div id="weaponChart" class="bar-list"></div>
+            <div class="sub-sep">熱門精魂配置採用率</div>
+            <div id="spiritChart" class="bar-list"></div>
           </article>
         </div>
 
-        <div class="v2-analytics-grid" style="margin-top:20px;">
-          <article class="v2-surface-card">
-            <h3 class="v2-card-title">熱門傳奇裝備 Top 榜</h3>
-            <div id="v2UniquesList" class="v2-item-grid"></div>
+        <div class="two-col-grid" style="margin-top:16px;">
+          <article class="glass-card">
+            <h3 class="card-h3">熱門傳奇裝備 Top 榜</h3>
+            <div id="uniquesList" class="info-card-list"></div>
           </article>
 
-          <article class="v2-surface-card">
-            <h3 class="v2-card-title">關鍵天賦基石採用率</h3>
-            <div id="v2KeystonesList" class="v2-item-grid"></div>
+          <article class="glass-card">
+            <h3 class="card-h3">關鍵天賦基石採用率</h3>
+            <div id="keystonesList" class="info-card-list"></div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- ========== 視圖 4：即時遊戲問答顧問 ========== -->
-    <section id="v2-view-qa" class="v2-view">
-      <div class="v2-container v2-section">
-        <div class="v2-qa-shell">
-          <aside class="v2-surface-card v2-qa-sidebar">
-            <h3 class="v2-card-title">熱門快捷提問</h3>
-            <p class="v2-section-sub" style="margin-bottom:12px;">點擊問題立刻取得即時解答</p>
-            <div id="v2QaQuickList" class="v2-qa-quick-list"></div>
+    <!-- ==================== 視圖 4：即時遊戲問答顧問 ==================== -->
+    <section id="view-qa" class="view">
+      <div class="wrap section-block">
+        <div class="qa-grid">
+          <aside class="glass-card qa-side">
+            <h3 class="card-h3">熱門快捷提問</h3>
+            <p class="sec-sub" style="margin-bottom:12px;">點擊問題立刻取得即時解答</p>
+            <div id="qaQuickList" class="qa-quick-list"></div>
           </aside>
 
-          <div class="v2-surface-card v2-qa-main">
-            <div class="v2-qa-head">
+          <div class="glass-card qa-main">
+            <div class="qa-head">
               <div>
-                <h2 class="v2-card-title" style="margin:0;">瓦爾克拉斯即時遊戲顧問</h2>
-                <p class="v2-section-sub">內建 24 套流派、技能點法、裝備與 1.0 機制知識庫</p>
+                <h2 class="card-h2" style="margin:0;">瓦爾克拉斯即時遊戲顧問</h2>
+                <p class="sec-sub">檢索 24 套流派、技能點法、傳奇裝備與 1.0 遊戲機制</p>
               </div>
-              <div class="v2-qa-head-actions">
-                <span id="v2QaModeBadge" class="v2-badge-amber">專家庫模式</span>
-                <button type="button" class="v2-btn-ghost-sm" id="v2QaKeyBtn">⚙ AI 金鑰</button>
-                <button type="button" class="v2-btn-ghost-sm" id="v2QaClearBtn">清除</button>
-              </div>
-            </div>
-
-            <div id="v2QaKeyBox" class="v2-qa-key-box" hidden>
-              <p>選填個人 Gemini API Key（僅存於您本機瀏覽器 `localStorage`）以啟用開放式 AI 回答；不填也可免費使用內建專家庫。</p>
-              <div class="v2-qa-key-row">
-                <input type="password" id="v2QaKeyInput" class="v2-input" placeholder="貼上 Gemini API Key..." autocomplete="off" />
-                <button type="button" class="v2-btn-primary-sm" id="v2QaKeySave">儲存</button>
-                <button type="button" class="v2-btn-ghost-sm" id="v2QaKeyRemove">移除</button>
+              <div class="qa-head-btns">
+                <span id="qaModeBadge" class="tag-amber">專家庫模式</span>
+                <button type="button" class="btn-ghost-sm" id="qaKeyToggleBtn">⚙ AI 金鑰</button>
+                <button type="button" class="btn-ghost-sm" id="qaClearBtn">清除</button>
               </div>
             </div>
 
-            <div id="v2QaMessages" class="v2-qa-messages"></div>
+            <div id="qaKeyPanel" class="qa-key-panel" hidden>
+              <p>選填個人 Gemini API Key（僅存於本機瀏覽器 `localStorage`）啟用 AI 進階模式；不填也可免費使用內建即時專家庫。</p>
+              <div class="qa-key-row">
+                <input type="password" id="qaKeyInput" class="field-input" placeholder="貼上 Gemini API Key..." autocomplete="off" />
+                <button type="button" class="btn-gold-sm" id="qaKeySaveBtn">儲存</button>
+                <button type="button" class="btn-ghost-sm" id="qaKeyClearBtn">移除</button>
+              </div>
+            </div>
 
-            <form id="v2QaForm" class="v2-qa-form">
-              <input type="text" id="v2QaInput" class="v2-input" placeholder="輸入 POE2 問題（例：遊俠自選屬性點什麼？精魂怎麼撐？）..." required />
-              <button type="submit" class="v2-btn-primary">發送</button>
+            <div id="qaMessages" class="qa-messages"></div>
+
+            <form id="qaForm" class="qa-form">
+              <input type="text" id="qaInput" class="field-input" placeholder="輸入任何 POE 2 問題（例：遊俠自選屬性點什麼？精魂怎麼撐？）..." required />
+              <button type="submit" class="btn-gold">發送</button>
             </form>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ========== 視圖 5：互動天賦配點模擬器（含匯出與分享） ========== -->
-    <section id="v2-view-planner" class="v2-view">
-      <div class="v2-container v2-section">
-        <div class="v2-section-head">
+    <!-- ==================== 視圖 5：互動天賦配點模擬器 ==================== -->
+    <section id="view-planner" class="view">
+      <div class="wrap section-block">
+        <div class="sec-head">
           <div>
-            <span class="v2-section-kicker">OFFICIAL 4,893 NODES</span>
-            <h2 class="v2-section-title">POE 2 互動天賦配點模擬器</h2>
-            <p class="v2-section-sub">自由點亮最短路徑、指定自選屬性 (+5)，完成後一鍵複製分享連結、配點代碼、文字攻略或 PNG 圖片</p>
+            <span class="kicker">OFFICIAL 4,893 NODES • CURVED ARCS</span>
+            <h2 class="sec-title">POE 2 互動天賦配點模擬器</h2>
+            <p class="sec-sub">支援最短路徑自動連線、武器組 I/II 紅綠雙色配點、自選屬性 (+5) 切換，以及連結／代碼／文字／PNG 圖片匯出分享</p>
           </div>
         </div>
-        <div id="v2TreePlannerRoot"></div>
+        <div id="treePlannerRoot"></div>
       </div>
     </section>
   </main>
 
-  <!-- ==================== 手機版專屬底部導覽列 ==================== -->
-  <nav class="v2-mobile-tabbar" aria-label="手機底部導覽">
-    <button class="v2-mob-tab active" data-view="home">
-      <span class="v2-mob-ico">🏠</span>
+  <!-- 手機版原生 App 底部 5 格固定導覽列 -->
+  <nav class="mob-tabbar" aria-label="手機底部導覽">
+    <button type="button" class="mob-tab active" data-view="home">
+      <span class="mob-ico">🏠</span>
       <span>首頁</span>
     </button>
-    <button class="v2-mob-tab" data-view="builds">
-      <span class="v2-mob-ico">⚔️</span>
+    <button type="button" class="mob-tab" data-view="builds">
+      <span class="mob-ico">⚔️</span>
       <span>流派</span>
     </button>
-    <button class="v2-mob-tab" data-view="analytics">
-      <span class="v2-mob-ico">📊</span>
+    <button type="button" class="mob-tab" data-view="analytics">
+      <span class="mob-ico">📊</span>
       <span>數據</span>
     </button>
-    <button class="v2-mob-tab" data-view="qa">
-      <span class="v2-mob-ico">💬</span>
+    <button type="button" class="mob-tab" data-view="qa">
+      <span class="mob-ico">💬</span>
       <span>問答</span>
     </button>
-    <button class="v2-mob-tab" data-view="planner">
-      <span class="v2-mob-ico">🌳</span>
+    <button type="button" class="mob-tab" data-view="planner">
+      <span class="mob-ico">🌳</span>
       <span>模擬器</span>
     </button>
   </nav>
 
-  <!-- ==================== 流派深度解析大視窗 ==================== -->
-  <div id="v2BuildModal" class="v2-modal-backdrop" hidden role="dialog" aria-modal="true">
-    <div class="v2-modal-sheet">
-      <button type="button" class="v2-modal-close" id="v2CloseBuildModal" aria-label="關閉">✕</button>
-      <div id="v2BuildModalBody"></div>
+  <!-- 流派詳情 Modal -->
+  <div id="buildModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <button type="button" class="modal-close" id="closeBuildModal" aria-label="關閉">✕</button>
+      <div id="buildModalBody"></div>
     </div>
   </div>
 
-  <!-- ==================== 並排比較視窗 ==================== -->
-  <div id="v2CompareModal" class="v2-modal-backdrop" hidden role="dialog" aria-modal="true">
-    <div class="v2-modal-sheet v2-modal-wide">
-      <button type="button" class="v2-modal-close" id="v2CloseCompareModal" aria-label="關閉">✕</button>
-      <div id="v2CompareModalBody"></div>
+  <!-- 並排比較 Modal -->
+  <div id="compareModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="modal-sheet modal-wide">
+      <button type="button" class="modal-close" id="closeCompareModal" aria-label="關閉">✕</button>
+      <div id="compareModalBody"></div>
     </div>
   </div>
 
-  <!-- ==================== 官方最新消息 & 版本差異視窗 ==================== -->
-  <div id="v2NewsModal" class="v2-modal-backdrop" hidden role="dialog" aria-modal="true">
-    <div class="v2-modal-sheet">
-      <button type="button" class="v2-modal-close" id="v2CloseNewsModal" aria-label="關閉">✕</button>
-      <div id="v2NewsModalBody"></div>
+  <!-- 官方最新消息與版本差異 Modal -->
+  <div id="newsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <button type="button" class="modal-close" id="closeNewsModal" aria-label="關閉">✕</button>
+      <div id="newsModalBody"></div>
     </div>
   </div>
 
-  <script type="module" src="v2-app.js?v=20261219c"></script>
+  <script type="module" src="./app.js?v=3.0.0"></script>
 </body>
 </html>

@@ -372,7 +372,7 @@ function loadSharedSprites() {
 export async function loadTreeData() {
   if (cachedTreeData) return cachedTreeData;
   if (!treeLoadPromise) {
-    treeLoadPromise = fetch("./tree-data.json?v=20261219b")
+    treeLoadPromise = fetch("./tree-data.json?v=3.0.0")
       .then((res) => {
         if (!res.ok) throw new Error(`無法載入天賦樹資料 (${res.status})`);
         return res.json();

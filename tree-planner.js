@@ -7,8 +7,8 @@
  * - 復原 / 重做 / 關鍵字搜尋高亮 / 屬性總計摘要
  * - 一鍵分享網址（URL Hash）、配點代碼匯入匯出、文字清單匯出、PNG 圖片匯出
  */
-import { loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js?v=20261219b";
-import { BUILDS_DATA, CLASSES_META } from "./data.js";
+import { loadTreeData, drawGameTreeBackdrop, traceTreeEdge } from "./tree-viewer.js?v=3.0.0";
+import { BUILDS_DATA, CLASSES_META } from "./data.js?v=3.0.0";
 
 const MAX_PASSIVE_POINTS = 123;
 
