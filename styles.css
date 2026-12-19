@@ -5820,3 +5820,466 @@ body {
     font-size: 0.72rem;
   }
 }
+
+/* ==========================================================================
+   互動天賦模擬配點模擬器（Tree Planner + 匯出分享面板）
+   ========================================================================== */
+.planner-hero-head {
+  margin-bottom: 14px;
+}
+
+.planner-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.planner-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2600;
+  padding: 10px 18px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #fff3d6;
+  background: linear-gradient(135deg, rgba(18, 36, 54, 0.96), rgba(12, 22, 38, 0.98));
+  border: 1px solid #f0c26b;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+  max-width: min(92vw, 520px);
+  text-align: center;
+}
+
+.planner-toast.planner-toast-err {
+  border-color: #f06868;
+  color: #ffd5d5;
+  background: linear-gradient(135deg, rgba(64, 18, 22, 0.96), rgba(34, 10, 14, 0.98));
+}
+
+.planner-control-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: linear-gradient(165deg, rgba(16, 25, 42, 0.94), rgba(10, 16, 28, 0.97));
+  border: 14px solid transparent;
+  border-image: url("./assets/ui/panel-frame.svg") 26 fill stretch;
+}
+
+.planner-control-group {
+  display: grid;
+  grid-template-columns: 190px minmax(220px, 1fr) minmax(200px, 0.9fr);
+  gap: 10px 12px;
+}
+
+.planner-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.planner-field > span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e9c279;
+  letter-spacing: 0.03em;
+}
+
+.planner-select,
+.planner-input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  color: #eef3fb;
+  background: rgba(6, 11, 20, 0.9);
+  border: 1px solid rgba(132, 162, 204, 0.45);
+  border-radius: 3px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.planner-select:focus,
+.planner-input:focus {
+  border-color: #f2c46d;
+}
+
+.planner-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.planner-search-box {
+  flex: 1 1 280px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: rgba(6, 11, 20, 0.9);
+  border: 1px solid rgba(132, 162, 204, 0.42);
+  border-radius: 3px;
+}
+
+.planner-search-box .planner-input {
+  border: none;
+  background: transparent;
+  padding: 8px 2px;
+}
+
+.planner-search-count {
+  font-size: 0.75rem;
+  color: #79dfff;
+  white-space: nowrap;
+}
+
+.planner-mode-switch {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.pl-mode-btn {
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #c7d4e8;
+  background: rgba(14, 22, 38, 0.9);
+  border: 1px solid rgba(124, 152, 196, 0.45);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pl-mode-btn.active {
+  color: #fff2d4;
+  background: linear-gradient(180deg, rgba(164, 98, 36, 0.7), rgba(92, 48, 16, 0.9));
+  border-color: #f2c46d;
+}
+
+.planner-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+
+.planner-canvas-col {
+  min-width: 0;
+}
+
+.planner-canvas-stage {
+  height: 620px !important;
+}
+
+.lg-dot.lg-preview {
+  background: #6ee2ff;
+  box-shadow: 0 0 6px #6ee2ff;
+}
+
+.planner-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.planner-panel {
+  padding: 14px 14px 12px;
+  background: linear-gradient(165deg, rgba(16, 25, 42, 0.94), rgba(10, 16, 28, 0.97));
+  border: 14px solid transparent;
+  border-image: url("./assets/ui/panel-frame.svg") 26 fill stretch;
+}
+
+.planner-panel-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f5cd82;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(206, 162, 92, 0.24);
+  letter-spacing: 0.03em;
+}
+
+.planner-share-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pl-share-btn {
+  padding: 7px 6px !important;
+  font-size: 0.78rem !important;
+  text-align: center;
+  width: 100%;
+}
+
+.planner-import-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(206, 162, 92, 0.25);
+}
+
+.planner-import-label {
+  font-size: 0.73rem;
+  color: #c2cfe3;
+}
+
+.planner-import-row {
+  display: flex;
+  gap: 6px;
+}
+
+.planner-import-row .planner-input {
+  flex: 1;
+  font-size: 0.78rem;
+  padding: 7px 8px;
+}
+
+.planner-share-hint {
+  font-size: 0.74rem;
+  color: #9cb0cc;
+  line-height: 1.45;
+}
+
+.planner-attr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pl-attr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+
+.pl-attr-card span {
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.pl-attr-card strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.pl-attr-card.attr-str {
+  color: #ffc5be;
+  background: rgba(154, 42, 34, 0.28);
+  border-color: rgba(226, 94, 82, 0.48);
+}
+
+.pl-attr-card.attr-dex {
+  color: #c4f7d2;
+  background: rgba(34, 122, 68, 0.28);
+  border-color: rgba(84, 206, 128, 0.48);
+}
+
+.pl-attr-card.attr-int {
+  color: #c7e4ff;
+  background: rgba(34, 88, 156, 0.3);
+  border-color: rgba(96, 168, 240, 0.48);
+}
+
+.pl-notable-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 165px;
+  overflow-y: auto;
+}
+
+.pl-node-chip {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid rgba(206, 162, 92, 0.45);
+  background: rgba(18, 28, 46, 0.86);
+  color: #f4e6c8;
+  transition: filter 0.15s ease;
+}
+
+.pl-node-chip.pl-chip-ks {
+  border-color: #f6c96c;
+  color: #ffe39e;
+  background: rgba(128, 78, 22, 0.38);
+}
+
+.pl-node-chip:hover {
+  filter: brightness(1.2);
+}
+
+.pl-stats-summary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-size: 0.78rem;
+  color: #d9e4f5;
+}
+
+.pl-stats-summary li {
+  padding: 4px 7px;
+  background: rgba(7, 12, 22, 0.65);
+  border-left: 2px solid rgba(226, 178, 98, 0.55);
+}
+
+.pl-empty-hint {
+  font-size: 0.78rem;
+  color: #93a4be;
+  line-height: 1.5;
+  margin: 0;
+  border-left: none !important;
+  background: transparent !important;
+}
+
+/* 節點彈窗內：加/退點按鈕 + 自選屬性 (+5) 切換器 */
+.pl-attr-picker {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(206, 162, 92, 0.3);
+}
+
+.pl-attr-picker-label {
+  display: block;
+  font-size: 0.74rem;
+  color: #f3c879;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.pl-attr-picker-btns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pl-attr-btn {
+  padding: 5px 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid rgba(130, 150, 180, 0.4);
+  background: rgba(12, 18, 30, 0.85);
+  color: #dce6f5;
+}
+
+.pl-attr-btn.attr-str.active {
+  background: rgba(176, 44, 36, 0.65);
+  border-color: #ff8c82;
+  color: #fff;
+}
+
+.pl-attr-btn.attr-dex.active {
+  background: rgba(36, 138, 74, 0.65);
+  border-color: #7ef0a6;
+  color: #fff;
+}
+
+.pl-attr-btn.attr-int.active {
+  background: rgba(36, 98, 178, 0.68);
+  border-color: #82c8ff;
+  color: #fff;
+}
+
+.pl-tt-actions {
+  margin-top: 10px;
+}
+
+.pl-tt-act-btn {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.pl-tt-add {
+  color: #fff5db;
+  background: linear-gradient(180deg, rgba(176, 114, 38, 0.85), rgba(112, 66, 18, 0.95));
+  border-color: #f4ca76;
+}
+
+.pl-tt-remove {
+  color: #ffd8d8;
+  background: linear-gradient(180deg, rgba(142, 34, 34, 0.82), rgba(88, 18, 18, 0.95));
+  border-color: #e67878;
+}
+
+.btn-open-in-planner {
+  font-size: 0.78rem !important;
+  padding: 6px 12px !important;
+}
+
+/* 響應式平板與手機 */
+@media (max-width: 1024px) {
+  .planner-control-group {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .planner-field-title {
+    grid-column: 1 / -1;
+  }
+
+  .planner-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .planner-canvas-stage {
+    height: 480px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  /* 5 個主分頁於手機 2 欄排列時，第 5 個「天賦模擬器」自動橫跨滿寬 */
+  .nav-tabs .nav-tab:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .planner-control-bar {
+    padding: 10px 10px;
+  }
+
+  .planner-control-group {
+    grid-template-columns: 1fr;
+  }
+
+  .planner-mode-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .planner-canvas-stage {
+    height: 410px !important;
+  }
+
+  .planner-panel {
+    padding: 10px 10px;
+  }
+
+  .planner-import-row {
+    flex-direction: column;
+  }
+}

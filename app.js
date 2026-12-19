@@ -16,6 +16,7 @@ import {
   STARTER_QUICK_GUIDE
 } from "./data.js";
 import { mountPassiveTreeViewer } from "./tree-viewer.js";
+import { createPassiveTreePlanner, getPlannerCodeFromUrl } from "./tree-planner.js";
 import {
   CLASS_ART_MAP,
   getBuildIconKey,
@@ -32,6 +33,7 @@ import {
 } from "./qa-engine.js";
 
 let activeTreeCleanup = null;
+let plannerController = null;
 
 /** 移除純英文括號備註（保留中文括號說明），讓技能與天賦分支以純中文呈現 */
 function zhOnly(text = "") {
@@ -193,8 +195,10 @@ function init() {
   renderAnalytics();
   renderUniquesAndKeystones();
   initQaPanel();
+  initTreePlanner();
   updateCompareBar();
   syncStageVisibility();
+  checkInitialPlannerHash();
 }
 
 /** 綁定介面互動事件 */
@@ -313,6 +317,11 @@ function switchView(viewName) {
   });
   if (floatingQaBtn) {
     floatingQaBtn.hidden = viewName === "qa";
+  }
+  if (viewName === "planner" && plannerController) {
+    plannerController.ensureReady().then(() => {
+      plannerController.resize();
+    });
   }
 }
 
@@ -1082,6 +1091,7 @@ function openBuildModal(buildId) {
     <div class="modal-tab-panel" id="mtab-passives">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h4 style="color:var(--gold-light);">❖ 遊戲內建議天賦樹配點圖（官方 4,893 節點全中文顯示）</h4>
+        <button type="button" class="btn-outline-gold btn-open-in-planner" id="openInPlannerBtn">✦ 在天賦模擬器中自訂與分享 →</button>
       </div>
       <div id="passiveTreeMount" class="passive-tree-mount"></div>
 
@@ -1180,6 +1190,18 @@ function openBuildModal(buildId) {
       activeTreeCleanup = await mountPassiveTreeViewer(mountEl, b);
     }
   };
+
+  const openInPlannerBtn = modalContent.querySelector("#openInPlannerBtn");
+  if (openInPlannerBtn) {
+    openInPlannerBtn.addEventListener("click", async () => {
+      closeBuildModal();
+      switchView("planner");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (plannerController) {
+        await plannerController.loadBuildTemplate(b.id);
+      }
+    });
+  }
 
   const mTabs = modalContent.querySelectorAll(".modal-tab-btn");
   const mPanels = modalContent.querySelectorAll(".modal-tab-panel");
@@ -1808,6 +1830,29 @@ function renderStarterWeaponGuide() {
       openBuildModal(btn.dataset.openBuild);
     });
   });
+}
+
+// ==================== 天賦模擬器初始化與網址 Hash 還原 ====================
+function initTreePlanner() {
+  const root = document.getElementById("treePlannerRoot");
+  if (!root) return;
+  plannerController = createPassiveTreePlanner(root);
+
+  window.addEventListener("hashchange", () => {
+    const code = getPlannerCodeFromUrl();
+    if (code && plannerController) {
+      switchView("planner");
+      plannerController.importCode(code).catch(() => {});
+    }
+  });
+}
+
+function checkInitialPlannerHash() {
+  const code = getPlannerCodeFromUrl();
+  if (code && plannerController) {
+    switchView("planner");
+    plannerController.importCode(code).catch(() => {});
+  }
 }
 
 // 啟動應用程式
