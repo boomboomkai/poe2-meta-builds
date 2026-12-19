@@ -196,6 +196,7 @@ function init() {
   renderUniquesAndKeystones();
   initQaPanel();
   initTreePlanner();
+  initBackToTopButton();
   updateCompareBar();
   syncStageVisibility();
   checkInitialPlannerHash();
@@ -1853,6 +1854,20 @@ function checkInitialPlannerHash() {
     switchView("planner");
     plannerController.importCode(code).catch(() => {});
   }
+}
+
+// ==================== 回到頂部浮動按鈕 ====================
+function initBackToTopButton() {
+  const btn = document.getElementById("backToTopBtn");
+  if (!btn) return;
+  const toggleVisibility = () => {
+    btn.hidden = window.scrollY < 420;
+  };
+  window.addEventListener("scroll", toggleVisibility, { passive: true });
+  toggleVisibility();
+  btn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 }
 
 // 啟動應用程式

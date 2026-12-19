@@ -6283,3 +6283,316 @@ body {
     flex-direction: column;
   }
 }
+
+/* ==========================================================================
+   現代遊戲百科閱讀體驗全面優化層（參考 Maxroll / Mobalytics / poe.ninja）
+   - 保留 POE2 絞刑台月夜冷藍 × 火盆餘燼金橘色調與 9-Slice 遊戲雕花風格
+   - 標題維持史詩襯線字體，內文／數據／技能步驟全面切換高易讀無襯線字體
+   - 優化電腦寬螢幕呼吸感與手機單欄掃描體驗
+   ========================================================================== */
+:root {
+  --font-display: "Cinzel", "Noto Serif TC", Georgia, serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-primary: #f2ede3;
+  --text-secondary: #c7d2e2;
+  --text-muted: #94a5be;
+}
+
+html {
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body) !important;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-bottom: 64px;
+}
+
+/* 標題與品牌保留 POE2 史詩鍛金襯線字體，維持遊戲沉浸感 */
+h1, h2, h3, h4,
+.site-title,
+.hub-title,
+.build-name-main,
+.sw-build-title,
+.modal-hero h2,
+.class-card-name,
+.all-classes-divider span,
+.step-badge {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+/* 所有數據、百分比、人數、點數啟用等寬數字對齊 */
+.kpi-value,
+.metric-num,
+.metric-sub,
+.rank-num,
+.tree-stat-pill strong,
+.pl-attr-card strong,
+.bar-pct,
+.gold-text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 寬螢幕容器更舒展，減少資訊擠壓 */
+.container {
+  max-width: 1320px;
+}
+
+/* 頂部 Hero 留白更精煉，讓電腦與手機首屏更快看到核心內容 */
+.header-inner {
+  padding-top: 18px !important;
+  padding-bottom: 12px !important;
+  gap: 12px !important;
+}
+
+.site-subtitle {
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 760px;
+}
+
+/* 主導覽列吸頂（Sticky）＋ 深藍毛玻璃背板，往下捲動隨時可切分頁 */
+.main-nav {
+  position: sticky;
+  top: 0;
+  z-index: 140;
+  background: rgba(7, 11, 20, 0.92) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+}
+
+.nav-inner {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.nav-tab {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* 主內容區塊之間拉出更清晰的閱讀節奏 */
+.main-content {
+  padding-top: 22px;
+}
+
+.hub-desc,
+.panel-desc,
+.starter-weapon-intro p {
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+}
+
+/* 電腦版流派條列式排名表：斑馬紋、清楚邊界、更好掃描 */
+.builds-table {
+  font-family: var(--font-body);
+}
+
+.builds-table thead th {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f3ce84;
+  letter-spacing: 0.03em;
+  padding-top: 13px;
+  padding-bottom: 13px;
+  background: rgba(12, 20, 36, 0.94);
+}
+
+.builds-table tbody tr:nth-child(even) {
+  background: rgba(14, 22, 38, 0.42);
+}
+
+.builds-table tbody tr:hover {
+  background: rgba(34, 52, 82, 0.48) !important;
+}
+
+.builds-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  vertical-align: middle;
+}
+
+.build-name-main {
+  font-size: 1.02rem;
+  color: #fff4dd;
+  line-height: 1.35;
+}
+
+.skill-cell-main {
+  font-weight: 700;
+  color: #f4efe4;
+}
+
+.skill-cell-sub {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  margin-top: 2px;
+}
+
+/* 流派詳情 Modal：閱讀呼吸感與分頁吸頂 */
+.modal-container {
+  line-height: 1.65;
+}
+
+.modal-tabs {
+  position: sticky;
+  top: -20px;
+  z-index: 25;
+  background: rgba(10, 15, 27, 0.96);
+  backdrop-filter: blur(8px);
+  padding-top: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.modal-hero p,
+.stat-item-desc,
+.asc-step span,
+.affix-list li,
+.guide-stage-desc,
+.qa-msg-body {
+  font-family: var(--font-body);
+  font-size: 0.89rem;
+  line-height: 1.68;
+  color: #d8e1ef;
+}
+
+.affix-list li {
+  margin-bottom: 5px;
+}
+
+.gear-slot-card,
+.stat-item-card,
+.asc-step {
+  padding: 15px 16px;
+}
+
+/* 回到頂部浮動按鈕（與遊戲問答按鈕上下對齊，不擋文字） */
+.back-to-top-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 78px;
+  z-index: 940;
+  padding: 7px 13px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f7d99a;
+  background: linear-gradient(180deg, rgba(22, 34, 56, 0.94), rgba(10, 17, 30, 0.97));
+  border: 1px solid rgba(226, 178, 98, 0.65);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.back-to-top-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.16);
+}
+
+.back-to-top-btn[hidden] {
+  display: none !important;
+}
+
+/* ==================== 平板與手機專屬易讀性強化 ==================== */
+@media (max-width: 768px) {
+  body {
+    font-size: 14.5px;
+    padding-bottom: 84px;
+  }
+
+  /* 手機版主導覽列取消吸頂以免佔用過多垂直螢幕空間，保持清爽瀏覽 */
+  .main-nav {
+    position: relative;
+    top: auto;
+    backdrop-filter: none;
+  }
+
+  /* 手機版流派排名表：轉為清晰好掃描的 2x2 數據卡，完全免左右滑動 */
+  .builds-table tbody tr {
+    padding: 14px 13px !important;
+    gap: 10px !important;
+    border-radius: 6px;
+    background: linear-gradient(165deg, rgba(16, 25, 42, 0.95), rgba(10, 15, 27, 0.98)) !important;
+    border: 1px solid rgba(206, 162, 92, 0.38) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .builds-table tbody td.col-metric {
+    padding: 8px 10px !important;
+    background: rgba(7, 12, 22, 0.72);
+    border: 1px solid rgba(92, 122, 168, 0.28);
+    border-radius: 4px;
+  }
+
+  .metric-mobile-label {
+    font-size: 0.73rem !important;
+    color: #b7c7de !important;
+    margin-bottom: 3px;
+  }
+
+  .metric-num {
+    font-size: 1.05rem !important;
+  }
+
+  /* 手機版 Modal 頂部留白與觸控按鈕最小高度 */
+  .modal-tabs {
+    top: -12px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .modal-tab-btn,
+  .btn-outline-gold,
+  .btn-gold-sm,
+  .pl-mode-btn,
+  .sqg-pick-btn {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-title {
+    line-height: 1.25;
+  }
+
+  .site-subtitle {
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+
+  /* 手機版浮動按鈕精巧化，減少遮擋底部卡片內容 */
+  .floating-qa-btn {
+    right: 12px !important;
+    bottom: 14px !important;
+    padding: 8px 13px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .back-to-top-btn {
+    right: 12px;
+    bottom: 62px;
+    padding: 6px 11px;
+    font-size: 0.75rem;
+  }
+
+  /* 手機版卡片內距微調，減少無謂留白讓每行容納更多清晰中文字 */
+  .class-hub-card,
+  .starter-weapon-card,
+  .panel-card,
+  .official-news-card,
+  .release-diff-card {
+    line-height: 1.62;
+  }
+}
