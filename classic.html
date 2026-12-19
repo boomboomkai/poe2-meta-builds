@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POE 2 流亡黯道 職業流派百科</title>
+  <meta name="theme-color" content="#070a11" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="POE2 百科" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 頂部導覽與主標題區 -->
+  <header class="site-header">
+    <div class="header-bg-glow"></div>
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-badge">
+          <span class="pulse-dot"></span>
+          <span>POE2 v1.0 瓦爾克拉斯征服者 • 天梯即時樣本統計</span>
+        </div>
+        <h1 class="site-title">
+          <span class="title-en">POE 2 流亡黯道</span>
+          <span class="title-zh">職業流派百科</span>
+        </h1>
+        <p class="site-subtitle">
+          彙整 poe.ninja、Maxroll 與 Mobalytics 1.0 賽季天梯數據（樣本數：<strong>142,860</strong> 名 85+ 級角色），完整解析主流昇華、技能寶石連線、關鍵天賦與裝備詞綴搭配。
+        </p>
+      </div>
+
+      <!-- 核心 KPI 統計卡 -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">天梯統計角色數</span>
+          <strong class="kpi-value">142,860</strong>
+          <span class="kpi-sub">Lv.85–100 終局異界樣本</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">最熱門昇華職業</span>
+          <strong class="kpi-value gold-text">兵器大師</strong>
+          <span class="kpi-sub">決鬥者 • 佔比 15.2%</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">最熱門核心技能</span>
+          <strong class="kpi-value">蓄力斬</strong>
+          <span class="kpi-sub">Charged Slash • 10,140+ 人使用</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">最熱門精魂配置</span>
+          <strong class="kpi-value">暗影帷幕 / 冰霜之捷</strong>
+          <span class="kpi-sub">Shroud (32%) / Herald of Ice (26%)</span>
+        </div>
+      </div>
+
+      <!-- 官方最新消息 & 版本差異 Release Notes 情報列（位於 KPI 與主導覽列之間） -->
+      <div class="official-news-strip" id="officialNewsStrip">
+        <div class="news-strip-left">
+          <span class="news-pill-tag" id="newsActiveTag">重大更新 v1.0.0</span>
+          <span class="news-date" id="newsActiveDate">2026/12/11</span>
+          <button type="button" class="news-headline-btn" id="newsHeadlineBtn" title="點擊查看完整官方公告與更新日誌">
+            《瓦爾克拉斯征服者》1.0 正式免費上線：第 5、6 章完結、決鬥者／暗影刺客與死亡回顧登場
+          </button>
+        </div>
+        <div class="news-strip-actions">
+          <div class="news-pager">
+            <button type="button" class="news-arrow-btn" id="newsPrevBtn" aria-label="上一則官方消息">‹</button>
+            <span class="news-page-num" id="newsPageNum">1/3</span>
+            <button type="button" class="news-arrow-btn" id="newsNextBtn" aria-label="下一則官方消息">›</button>
+          </div>
+          <button type="button" class="btn-ghost-sm news-open-btn" id="openNewsBtn">❖ 最新消息</button>
+          <button type="button" class="btn-gold-sm news-open-btn" id="openReleaseBtn">❖ 版本差異 Release Notes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主功能切換頁籤 -->
+    <nav class="main-nav">
+      <div class="container nav-inner">
+        <div class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-view="rankings" role="tab" aria-selected="true">
+            <span class="tab-ornament">❖</span> 職業專區與流派
+          </button>
+          <button class="nav-tab" data-view="analytics" role="tab" aria-selected="false">
+            <span class="tab-ornament">❖</span> 昇華與武器分布
+          </button>
+          <button class="nav-tab" data-view="gear-passives" role="tab" aria-selected="false">
+            <span class="tab-ornament">❖</span> 熱門傳奇與天賦大點
+          </button>
+          <button class="nav-tab" data-view="qa" role="tab" aria-selected="false">
+            <span class="tab-ornament">❖</span> 遊戲問答顧問
+          </button>
+          <button class="nav-tab" data-view="planner" role="tab" aria-selected="false">
+            <span class="tab-ornament">❖</span> 天賦模擬器
+          </button>
+        </div>
+
+        <div class="compare-status" id="compareStatusBar">
+          <span id="compareCountText">流派比較：已選 0 / 2</span>
+          <button class="btn-gold-sm" id="openCompareBtn" disabled>開始比較</button>
+          <button class="btn-ghost-sm" id="clearCompareBtn" hidden>清除</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== 視圖一：職業專區與流派 ==================== -->
+    <section id="view-rankings" class="view-section active">
+      <!-- 步驟一：絞刑台互動選角與職業專區大廳 -->
+      <div id="classHubStage" class="class-hub-stage">
+        <div class="hub-header">
+          <div>
+            <div class="step-badge">STEP 1 • 絞刑台選角大廳</div>
+            <h2 class="hub-title">點擊絞刑台上的流亡者，延伸探索職業與流派</h2>
+            <p class="hub-desc">點擊圖片中任一位角色，即刻展開該起點所延伸的所有基礎職業、熱門昇華與終局流派排名。</p>
+          </div>
+          <div class="hub-header-actions">
+            <button type="button" id="jumpStarterWeaponBtn" class="btn-outline-gold">
+              ⚔ 流派優先武器與技能速查
+            </button>
+            <button type="button" id="viewAllBuildsBtn" class="btn-outline-gold">
+              ✦ 檢視全職業綜合排行（24 個流派）
+            </button>
+          </div>
+        </div>
+
+        <!-- POE2 經典絞刑台互動選角舞台 -->
+        <div class="gallows-frame">
+          <div class="gallows-stage" id="gallowsStage">
+            <img src="./assets/gallows-select.jpg" alt="Path of Exile 2 絞刑台角色選擇畫面" class="gallows-img" />
+            <div class="gallows-vignette" aria-hidden="true"></div>
+            <div id="gallowsHotspots" class="gallows-hotspots"></div>
+          </div>
+          <!-- 手機與快捷角色列 -->
+          <div id="gallowsQuickBar" class="gallows-quick-bar"></div>
+        </div>
+
+        <!-- 選定絞刑台角色後，即時延伸展開的職業與流派面板 -->
+        <div id="gallowsBranchPanel" class="gallows-branch-panel" hidden></div>
+
+        <!-- 全部 10 大職業總覽標題與網格 -->
+        <div class="all-classes-divider">
+          <span>❖ 全部 10 大基礎職業專區總覽</span>
+        </div>
+        <div id="classHubGrid" class="class-hub-grid"></div>
+
+        <!-- 新手拓荒精選：流派 × 優先武器與前期必點技能搭配 -->
+        <section id="starterWeaponGuide" class="starter-weapon-section">
+          <div class="all-classes-divider">
+            <span>❖ 拓荒必看 • 熱門流派優先武器與前期技能搭配</span>
+          </div>
+          <div class="starter-weapon-intro">
+            <p>不知道開局先練哪種武器、先點什麼技能？以下精選 5 大熱門玩法的「優先武器詞綴 ＋ Lv. 1–40 必點技能與核心輔助」，點選卡片即可直接查看完整三階段點法與官方天賦樹。</p>
+          </div>
+          <div id="starterWeaponGrid" class="starter-weapon-grid"></div>
+          <div id="starterQuickGuide" class="starter-quick-guide"></div>
+        </section>
+      </div>
+
+      <!-- 步驟二：選定職業（或全職業）後的流派列表 -->
+      <div id="classBuildsStage" class="class-builds-stage" hidden>
+        <!-- 返回列與職業專屬橫幅 -->
+        <div class="zone-topbar">
+          <button type="button" id="backToHubBtn" class="btn-back-hub">
+            ← 返回職業專區
+          </button>
+          <div class="zone-quick-switch" id="zoneQuickSwitch"></div>
+        </div>
+
+        <div id="selectedClassBanner" class="class-banner"></div>
+
+        <!-- 昇華快選膠囊列 -->
+        <div id="ascendancyPillsWrap" class="asc-pills-wrap"></div>
+
+        <!-- 篩選與搜尋工具列 -->
+        <div class="filter-panel">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="在此專區搜尋流派、昇華、技能寶石或傳奇裝備..."
+              autocomplete="off"
+            />
+            <button id="clearSearchBtn" class="clear-btn" title="清除搜尋" hidden>✕</button>
+          </div>
+
+          <div class="filter-controls filter-controls-3">
+            <div class="filter-group">
+              <label for="tierFilter">強度梯隊</label>
+              <select id="tierFilter">
+                <option value="all">全部梯隊</option>
+                <option value="T0">T0 版本之子</option>
+                <option value="T1">T1 強勢主流</option>
+                <option value="T2">T2 特色進階</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="budgetFilter">裝備造價</label>
+              <select id="budgetFilter">
+                <option value="all">全部預算</option>
+                <option value="低">低（拓荒零預算友善）</option>
+                <option value="中">中（平價進階）</option>
+                <option value="高">高（終局高天花板）</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="sortSelect">排序方式</label>
+              <select id="sortSelect">
+                <option value="popularity">使用率由高到低</option>
+                <option value="clearSpeed">清圖速度最優先</option>
+                <option value="bossing">打王爆發最優先</option>
+                <option value="survivability">生存坦度最優先</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 當前篩選結果摘要 -->
+        <div class="results-meta">
+          <span id="resultsCount">顯示流派</span>
+          <span class="meta-hint">✦ 點擊任一流派列即可展開完整「天賦點法、技能寶石連線與裝備詞綴統計」</span>
+        </div>
+
+        <!-- 條列式流派排名統計表格 -->
+        <div id="buildsListContainer" class="builds-table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖二：昇華與武器分布 ==================== -->
+    <section id="view-analytics" class="view-section">
+      <div class="analytics-grid">
+        <div class="panel-card span-2">
+          <div class="panel-header">
+            <div>
+              <h2>全服昇華職業使用率排行</h2>
+              <p class="panel-desc">點擊任一昇華長條可直接跳轉並篩選對應流派</p>
+            </div>
+            <span class="tag-gold">Top 12 昇華</span>
+          </div>
+          <div id="ascendancyChart" class="bar-chart-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>武器配置市佔分布</h2>
+              <p class="panel-desc">1.0 版本近戰雙手劍、雙持匕首與十字弓三強鼎立</p>
+            </div>
+          </div>
+          <div id="weaponDonutContainer" class="donut-wrapper"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>精魂（Spirit）光環與觸發寶石排行</h2>
+              <p class="panel-desc">最受終局玩家青睞的自動化與增傷精魂配置</p>
+            </div>
+          </div>
+          <div id="spiritChart" class="bar-chart-list compact"></div>
+        </div>
+      </div>
+
+      <!-- 1.0 版本環境變動重點提示 -->
+      <div class="panel-card meta-notes-card">
+        <div class="panel-header">
+          <h2>❖ 1.0 版本天梯環境關鍵機制提醒</h2>
+        </div>
+        <div class="meta-notes-grid">
+          <div class="note-item">
+            <h3>1. 暴擊率向裝備端轉移</h3>
+            <p>天賦樹移除大量基礎暴擊率後，暴擊流派高度依賴武器、手套與飾品的基礎暴擊詞綴；拓荒前期建議優先走元素/物理點傷或陷阱直傷過渡。</p>
+          </div>
+          <div class="note-item">
+            <h3>2. 雙防禦層成為 T15+ 異界標配</h3>
+            <p>單純堆疊單一防禦容易在高階換界石（Waystone）暴斃，目前主流以「閃避 + 能量護盾」或「高護甲 + 格擋/轉傷」為最穩健配置。</p>
+          </div>
+          <div class="note-item">
+            <h3>3. 血脈輔助寶石（Lineage Supports）</h3>
+            <p>1.0 新增 13 顆稀有血脈輔助寶石，全角色僅能裝備一顆同名寶石，成為決定終局流派上限與市場通膨的核心追夢目標。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖三：熱門傳奇與天賦大點 ==================== -->
+    <section id="view-gear-passives" class="view-section">
+      <div class="analytics-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>❖ 最熱門傳奇裝備（Unique Items）排行</h2>
+              <p class="panel-desc">依天梯角色裝備採納率與終局價值綜合統計</p>
+            </div>
+          </div>
+          <div id="uniquesList" class="stat-card-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2>❖ 最熱門關鍵天賦大點（Keystones）排行</h2>
+              <p class="panel-desc">決定流派核心防禦與資源循環的天賦基石</p>
+            </div>
+          </div>
+          <div id="keystonesList" class="stat-card-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖四：遊戲問答顧問 ==================== -->
+    <section id="view-qa" class="view-section">
+      <div class="qa-layout">
+        <!-- 左側快捷提問面板 -->
+        <aside class="panel-card qa-sidebar">
+          <div class="panel-header" style="margin-bottom:12px;">
+            <div>
+              <h2>❖ 熱門快捷提問</h2>
+              <p class="panel-desc">點擊問題即可立即獲得解答</p>
+            </div>
+          </div>
+          <div id="qaQuickList" class="qa-quick-list"></div>
+        </aside>
+
+        <!-- 右側即時問答對話區 -->
+        <div class="panel-card qa-main">
+          <div class="qa-header">
+            <div>
+              <h2>❖ 瓦爾克拉斯遊戲顧問（即時問答）</h2>
+              <p class="panel-desc">即時檢索 24 套流派、技能點法、傳奇裝備、天賦基石與 1.0 遊戲機制</p>
+            </div>
+            <div class="qa-header-actions">
+              <span id="qaModeBadge" class="tag-gold">內建即時專家模式</span>
+              <button type="button" id="qaToggleKeyBtn" class="btn-ghost-sm">⚙ AI 模式</button>
+              <button type="button" id="qaClearBtn" class="btn-ghost-sm">清除對話</button>
+            </div>
+          </div>
+
+          <!-- 選配：使用者自填 Gemini API Key 設定列（僅存於瀏覽器本機） -->
+          <div id="qaKeyPanel" class="qa-key-panel" hidden>
+            <p>
+              <strong>進階 AI 連線模式（選填）：</strong>不填寫金鑰即可免費使用內建即時專家庫；若想自由詢問更冷門的開放式問題，可輸入您自己的 Gemini API Key（僅安全儲存於您目前瀏覽器的本機空間，絕不上傳他處）。
+            </p>
+            <div class="qa-key-form">
+              <input type="password" id="qaApiKeyInput" placeholder="貼上您的 Gemini API Key（選填）..." autocomplete="off" />
+              <button type="button" id="qaSaveKeyBtn" class="btn-gold-sm">儲存啟用</button>
+              <button type="button" id="qaClearKeyBtn" class="btn-ghost-sm">移除金鑰</button>
+            </div>
+          </div>
+
+          <!-- 對話訊息串 -->
+          <div id="qaMessages" class="qa-messages" aria-live="polite"></div>
+
+          <!-- 提問輸入表單 -->
+          <form id="qaForm" class="qa-input-bar">
+            <input
+              type="text"
+              id="qaInput"
+              placeholder="輸入任何 POE2 問題（例：女巫哪套最便宜？精魂怎麼撐？獵首適合誰？）..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="qaSubmitBtn" class="btn-outline-gold qa-send-btn">發送 ✦</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖五：互動天賦模擬配點模擬器 ==================== -->
+    <section id="view-planner" class="view-section">
+      <div class="planner-hero-head">
+        <div>
+          <div class="step-badge">INTERACTIVE PLANNER • 官方 4,893 節點</div>
+          <h2 class="hub-title">POE 2 天賦模擬配點模擬器</h2>
+          <p class="hub-desc">自由切換 10 大職業起點或匯入 24 套熱門流派範本，點擊任意節點自動計算最短路徑連通加點，完成後可一鍵匯出分享連結、配點代碼、文字攻略或高解析圖片。</p>
+        </div>
+      </div>
+      <div id="treePlannerRoot"></div>
+    </section>
+  </main>
+
+  <!-- 右下角回到頂部按鈕（往下捲動後浮現） -->
+  <button type="button" id="backToTopBtn" class="back-to-top-btn" aria-label="回到頁面頂部" title="回到頂部" hidden>
+    ↑ 頂部
+  </button>
+
+  <!-- 右下角常駐浮動問答按鈕 -->
+  <button type="button" id="floatingQaBtn" class="floating-qa-btn" title="開啟 POE2 即時遊戲問答顧問">
+    <span>❖</span> 遊戲問答
+  </button>
+
+  <!-- ==================== 流派深度解析 Modal ==================== -->
+  <div id="buildModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalBuildTitle">
+    <div class="modal-container">
+      <button class="modal-close" id="closeModalBtn" aria-label="關閉視窗">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 流派並排比較 Modal ==================== -->
+  <div id="compareModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-container modal-wide">
+      <button class="modal-close" id="closeCompareModalBtn" aria-label="關閉比較視窗">✕</button>
+      <div id="compareModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 官方最新消息與版本差異 Release Notes Modal ==================== -->
+  <div id="releaseNotesModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="releaseModalTitle">
+    <div class="modal-container modal-wide">
+      <button class="modal-close" id="closeReleaseModalBtn" aria-label="關閉官方消息視窗">✕</button>
+      <div id="releaseNotesModalContent"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>POE 2 流亡黯道 職業流派百科 • 數據整理自公開社群天梯統計（poe.ninja / Maxroll / Mobalytics 1.0 賽季）</p>
+      <p class="footer-note">本網站僅供玩家流派研究與配置參考，Path of Exile 2 為 Grinding Gear Games 之註冊商標。</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
